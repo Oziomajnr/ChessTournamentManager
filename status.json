@@ -141,6 +141,16 @@
       "detail": "A maintainer can label this issue agent-ready.",
       "step": "backlog",
       "links": []
+    },
+    {
+      "number": 14,
+      "title": "Fix Android app events missing from Google Analytics",
+      "url": "https://github.com/Oziomajnr/ChessTournamentManager/issues/14",
+      "state": "open",
+      "stage": "Backlog",
+      "detail": "A maintainer can label this issue agent-ready.",
+      "step": "backlog",
+      "links": []
     }
   ]
 }
