@@ -33,5 +33,9 @@
     ]
   },
   "repairs": 2,
-  "pr": 16
+  "pr": 16,
+  "attention": "The change still fails CI or independent review after two repairs. https://github.com/Oziomajnr/ChessTournamentManager/pull/16",
+  "notices": [
+    "needs-attention"
+  ]
 }
