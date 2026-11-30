@@ -5,8 +5,7 @@
   },
   "local": {
     "actor": "Oziomajnr",
-    "client": "a5f8e7c3da704061943fe560ae2da71d",
-    "reviewing": "456bebcb2fe486ec728b7286299f332171c0edb6"
+    "client": "a5f8e7c3da704061943fe560ae2da71d"
   },
   "plan": {
     "acceptance": [
@@ -24,11 +23,11 @@
     "release_notes": "Restores reporting of player and tournament activity in Google Analytics."
   },
   "review": {
-    "sha": "439dc9ada53c714ff4eff156f33d30fff8070728",
+    "sha": "456bebcb2fe486ec728b7286299f332171c0edb6",
     "passed": false,
     "findings": [
-      "[P2] Tie the DebugView evidence to the current test run in docs/android-analytics-verification.md, section 1. The guide tells testers to look for two player_added events and one tournament_created on the device, but prior attempts on that device can leave the same events and tournament parameters visible in DebugView. A retry could pass using stale events even if the current build emits none. Have the tester record the UTC time of each action and verify that two fresh player_added events and one fresh tournament_created event appear in the current run\u2019s window, then check the parameters on that tournament event.",
-      "Review scope was limited to the supplied diff. The app call sites, prerequisite release verifier, and repository tests were unavailable for independent inspection. Installed-build observations remain with the release controller after internal publication."
+      "docs/android-analytics-verification.md, \u201cCheck normal reporting\u201d \u2014 Both reporting paths depend on successful attribution of the tagged install unless the tester already knows the Analytics app-instance ID. The guide tells a fresh tester to proceed with the processed path when the Realtime comparison is unavailable, but gives them no way to recover if the campaign is also absent from processed data. That can leave a successful run pending because the tester cannot tie its events to the installed candidate. Document how to obtain and match the installation\u2019s Analytics app-instance ID before the run, or require the tester to establish campaign attribution before creating the test data.",
+      "The supplied diff contains only documentation. I could assess the test procedure, but the merged release workflow from PR #15, the completed-bundle verifier, and its tests were outside the available review material."
     ]
   },
   "repairs": 5,
