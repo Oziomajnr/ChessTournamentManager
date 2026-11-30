@@ -147,10 +147,15 @@
       "title": "Fix Android app events missing from Google Analytics",
       "url": "https://github.com/Oziomajnr/ChessTournamentManager/issues/14",
       "state": "open",
-      "stage": "Local review requested",
-      "detail": "Complete the independent review for the submitted commit.",
-      "step": "review",
-      "links": []
+      "stage": "Opening pull request",
+      "detail": "The main-branch GitHub App job processes the submitted commit.",
+      "step": "pull",
+      "links": [
+        {
+          "label": "Commit fd3ff1a",
+          "url": "https://github.com/Oziomajnr/ChessTournamentManager/commit/fd3ff1a34b44638394cdf968e351789257d9a8fe"
+        }
+      ]
     }
   ]
 }
