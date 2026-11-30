@@ -6,7 +6,7 @@
   "local": {
     "actor": "Oziomajnr",
     "client": "a5f8e7c3da704061943fe560ae2da71d",
-    "submitted": "8de19024ef369aa9f410de1e5d990e6ec856f397"
+    "reviewing": "439dc9ada53c714ff4eff156f33d30fff8070728"
   },
   "plan": {
     "acceptance": [
@@ -31,7 +31,7 @@
       "Review scope \u2014 I reviewed the supplied diff. This session exposed no workspace command tool, so I could not cross-check the event payloads, activity name, release verifier, or tests against the checkout. Exact-commit CI and the release controller retain their respective gates."
     ]
   },
-  "repairs": 3,
+  "repairs": 4,
   "pr": 16,
   "notices": [
     "needs-attention"
