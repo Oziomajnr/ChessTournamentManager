@@ -6,8 +6,7 @@
   "local": {
     "actor": "Oziomajnr",
     "client": "a5f8e7c3da704061943fe560ae2da71d",
-    "submitted": "6829c20d3aa77fba52801caab01b6924d6dfca31",
-    "reviewing": "b9f2337899ef8a5e9a6eba402975611e8ab3004c"
+    "submitted": "6829c20d3aa77fba52801caab01b6924d6dfca31"
   },
   "plan": {
     "acceptance": [
@@ -25,10 +24,12 @@
     "release_notes": "Restores reporting of player and tournament activity in Google Analytics."
   },
   "review": {
-    "sha": "6829c20d3aa77fba52801caab01b6924d6dfca31",
+    "sha": "b9f2337899ef8a5e9a6eba402975611e8ab3004c",
     "passed": false,
     "findings": [
-      "docs/android-analytics-verification.md:36 \u2014 Recheck the Play installer and version code immediately before and after each Analytics run. The guide checks the installed version only once, while the delivery procedure enables Play automatic updates. If Play updates the app between the DebugView and normal reporting runs, the tester can attach both observations to the original bundle SHA-256 even though they came from different builds. If the installed version changes, require fresh observations on the intended candidate before recording either check as passed."
+      "[P2] docs/android-analytics-verification.md:37 \u2014 The guide offers User explorer as an alternative for an existing installation, then tells the tester to keep check 2 pending whenever the campaign is missing. That would block a valid result from the documented app-instance ID path. Make the pending condition depend on the evidence path used, and state that the exact tester timeline must show both event names within the recorded UTC window.",
+      "[P2] docs/android-analytics-verification.md:35 \u2014 The guide uses baseline subtraction for Realtime without accounting for its rolling 30-minute window. Earlier events can age out while the new events arrive, so a correct run can fail the required count increase. For Realtime, require a zero baseline for both event names under the unique tester comparison and capture the result while all three test actions are still within the window. Use the processed-report path if the Realtime window expires.",
+      "Review scope was limited to the supplied diff. The prerequisite release verifier in PR #15, the analytics call sites, and the repository tests were unavailable for inspection."
     ]
   },
   "repairs": 2,
