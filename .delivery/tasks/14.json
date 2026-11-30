@@ -30,5 +30,6 @@
       "docs/android-analytics-verification.md:36 \u2014 Recheck the Play installer and version code immediately before and after each Analytics run. The guide checks the installed version only once, while the delivery procedure enables Play automatic updates. If Play updates the app between the DebugView and normal reporting runs, the tester can attach both observations to the original bundle SHA-256 even though they came from different builds. If the installed version changes, require fresh observations on the intended candidate before recording either check as passed."
     ]
   },
-  "repairs": 1
+  "repairs": 1,
+  "pr": 16
 }
