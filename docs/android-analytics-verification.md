@@ -1,6 +1,6 @@
 # Verify Android Analytics on Google Play
 
-Use the signed release identified on the delivery issue and a dedicated tester enrolled in the Play internal track. To identify this installation in normal GA4 reports, use a fresh tester profile. Generate a unique `utm_campaign` value for this run (for example, `ctm-14-` followed by a UUID). In Google's Play Campaign URL Builder, enter package `com.chunkymonkey.chess.tournament`, source `internal-qa`, medium `test`, and that campaign value. Keep the link on this tester. Open the link on the enrolled device and install from Google Play. For the first launch, use `start_analytics_run .none.` below so Analytics can collect the install referrer in normal mode. An existing tester installation also works if its Analytics app-instance ID is already known and can be matched in User explorer. [Google Play campaign links](https://support.google.com/analytics/answer/10917952?hl=en) · [GA4 User explorer](https://support.google.com/analytics/answer/9283607?hl=en)
+Use the signed release identified on the delivery issue and a dedicated tester enrolled in the Play internal track. For a fresh tester profile, generate a unique `utm_campaign` value for this run (for example, `ctm-14-` followed by a UUID). In Google's Play Campaign URL Builder, enter package `com.chunkymonkey.chess.tournament`, source `internal-qa`, medium `test`, and that campaign value. Open the link only on the enrolled device and install from Google Play. An existing tester installation with a known Analytics app-instance ID can update from the same internal track. [Google Play campaign links](https://support.google.com/analytics/answer/10917952?hl=en)
 
 Set `ANDROID_SERIAL` to the device shown by `adb devices` if several are connected. Run these commands on that device immediately before and immediately after **each** of the two event runs. Save all four timestamped observations with the release evidence.
 
@@ -35,6 +35,15 @@ start_analytics_run() (
 ```
 
 For each launch, require a successful exit, the requested mode, `Status: ok`, and the app's home screen. If setup fails, stop before creating any test data. Correct the setup and rerun the command. Keep that Analytics check pending until setup succeeds and its events are verified.
+
+### Identify the tester in GA4 before creating players
+
+Confirm the Play installer and candidate version on the device. Record its UTC time and run `start_analytics_run .none.` for the first normal launch. Open GA4 property `527478838`, select Android stream `14165573445`, and establish which installation you will use for both checks.
+
+- **Fresh tagged install.** In Realtime, apply an exact **First user manual campaign name** comparison for your campaign. Confirm that it shows one tester and a `first_open` from the recorded launch. If the comparison or install is unavailable in Realtime, wait for processed data. In **Explore → User explorer**, use a user segment for the exact campaign and Android stream. Require one installation and match its `first_open` timestamp to the launch. Keep its effective user ID in your tester notes so you can reopen the same timeline. [Campaign dimensions](https://support.google.com/analytics/answer/11242870?hl=en) · [GA4 User explorer](https://support.google.com/analytics/answer/9283607?hl=en)
+- **Existing install with a known Analytics app-instance ID.** Open **Tournaments → Create Tournament**, note the UTC time the form opens, then return using **Back**. In User explorer, open that exact effective user ID and match the `screen_view` for `create_tournament` to that action. [GA4 User explorer](https://support.google.com/analytics/answer/9283607?hl=en)
+
+Start the player and tournament tests only after one of these paths identifies the installation. If the campaign remains absent after processing and you have no matching app-instance ID, keep the checks pending. Retry setup with a new campaign on a fresh tester profile, or use an enrolled installation with a known ID. Run both checks on the installation you verified.
 
 ## 1. Check the events on the test device
 
