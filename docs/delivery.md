@@ -96,6 +96,8 @@ gh workflow run release.yml --ref main -f mode=post-upload -f artifact="$ARTIFAC
 
 The release record binds each result to the commit, version code and bundle digest. A failed check starts a repair cycle. Production approval requires all planned reports and the installed-device check to pass for that artifact.
 
+For changes to Firebase Analytics, verify the events and their parameters in DebugView and repeat with ordinary collection on the same internal build. [Android Analytics test procedure](android-analytics-verification.md)
+
 Use a dedicated Android device or emulator enrolled in internal testing with Play automatic updates enabled. Run the worker from a trusted checkout with ADB on PATH and an authenticated maintainer GitHub CLI. It waits for Google Play to install the exact candidate, launches the app, opens Tournaments and reports the result against the candidate identity.
 
 ```sh
