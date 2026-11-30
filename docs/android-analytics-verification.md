@@ -1,6 +1,6 @@
 # Verify Android Analytics on Google Play
 
-Use the signed release identified on the delivery issue and a dedicated tester enrolled in the Play internal track. To identify this installation in normal GA4 reports, use a fresh tester profile. Generate a unique `utm_campaign` value for this run (for example, `ctm-14-` followed by a UUID). In Google's Play Campaign URL Builder, enter package `com.chunkymonkey.chess.tournament`, source `internal-qa`, medium `test`, and that campaign value. Keep the link on this tester. With Analytics debug mode off, open the link on the enrolled device, install from Google Play, and launch the app once so Analytics can collect the install referrer. An existing tester installation also works if its Analytics app-instance ID is already known and can be matched in User explorer. [Google Play campaign links](https://support.google.com/analytics/answer/10917952?hl=en) · [GA4 User explorer](https://support.google.com/analytics/answer/9283607?hl=en)
+Use the signed release identified on the delivery issue and a dedicated tester enrolled in the Play internal track. To identify this installation in normal GA4 reports, use a fresh tester profile. Generate a unique `utm_campaign` value for this run (for example, `ctm-14-` followed by a UUID). In Google's Play Campaign URL Builder, enter package `com.chunkymonkey.chess.tournament`, source `internal-qa`, medium `test`, and that campaign value. Keep the link on this tester. Open the link on the enrolled device and install from Google Play. For the first launch, use `start_analytics_run .none.` below so Analytics can collect the install referrer in normal mode. An existing tester installation also works if its Analytics app-instance ID is already known and can be matched in User explorer. [Google Play campaign links](https://support.google.com/analytics/answer/10917952?hl=en) · [GA4 User explorer](https://support.google.com/analytics/answer/9283607?hl=en)
 
 Set `ANDROID_SERIAL` to the device shown by `adb devices` if several are connected. Run these commands on that device immediately before and immediately after **each** of the two event runs. Save all four timestamped observations with the release evidence.
 
@@ -14,12 +14,32 @@ Confirm that every observation shows installer `com.android.vending` and the ver
 
 The protected build checks the package, Firebase project `chess-tournament-manager-cea30`, and registered Android app ID in the finished bundle before signing. The same bundle check is available when reproducing a configuration problem locally. [Local release checks](../README.md#build)
 
+Define this function once in the tester's shell. It reads the mode back from the device before restarting the app and waits for Android to report a successful launch.
+
+```sh
+start_analytics_run() (
+    app=com.chunkymonkey.chess.tournament
+    expected_mode=$1
+    adb shell -T setprop debug.firebase.analytics.app "$expected_mode" || exit 1
+    actual_mode=$(adb shell -T getprop debug.firebase.analytics.app) || exit 1
+    printf 'Analytics mode = %s\n' "$actual_mode"
+    [ "$actual_mode" = "$expected_mode" ] || exit 1
+    adb shell -T am force-stop "$app" || exit 1
+    launch=$(adb shell -T am start -W -n "$app/.MainActivity") || {
+        printf '%s\n' "$launch" >&2
+        exit 1
+    }
+    printf '%s\n' "$launch"
+    printf '%s\n' "$launch" | grep -Fxq 'Status: ok'
+)
+```
+
+For each launch, require a successful exit, the requested mode, `Status: ok`, and the app's home screen. If setup fails, stop before creating any test data. Correct the setup and rerun the command. Keep that Analytics check pending until setup succeeds and its events are verified.
+
 ## 1. Check the events on the test device
 
 ```sh
-adb shell setprop debug.firebase.analytics.app com.chunkymonkey.chess.tournament
-adb shell am force-stop com.chunkymonkey.chess.tournament
-adb shell am start -n com.chunkymonkey.chess.tournament/.MainActivity
+start_analytics_run com.chunkymonkey.chess.tournament
 ```
 
 Open **Firebase Analytics → DebugView** and select this device. In the app, use **Players → Add Player** twice and save two new test players. Open **Tournaments → Create Tournament**, give the tournament a name, choose **Swiss**, tick the two players’ checkboxes, and confirm the form shows **2 selected** and **1** round. Tap **Create Tournament** at the bottom. Confirm the tournament appears in the list.
@@ -29,9 +49,7 @@ Look for two `player_added` events and one `tournament_created` in the device’
 ## 2. Check normal reporting
 
 ```sh
-adb shell setprop debug.firebase.analytics.app .none.
-adb shell am force-stop com.chunkymonkey.chess.tournament
-adb shell am start -n com.chunkymonkey.chess.tournament/.MainActivity
+start_analytics_run .none.
 ```
 
 In the linked GA4 property, select the Android stream and choose one of the reporting paths below before repeating the tournament flow with two fresh players. Record the UTC time of each player save and the tournament creation.
