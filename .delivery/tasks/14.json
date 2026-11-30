@@ -6,7 +6,7 @@
   "local": {
     "actor": "Oziomajnr",
     "client": "a5f8e7c3da704061943fe560ae2da71d",
-    "submitted": "d937041637352b7dfb7518eed0a169f99aaafb1f"
+    "reviewing": "c4936f148c743775c9b221b3f53b87cb8ba82298"
   },
   "plan": {
     "acceptance": [
@@ -30,7 +30,7 @@
       "[P2] The Realtime pass rule can accept events from an earlier attempt. In `docs/android-analytics-verification.md`, under \u201c2. Check normal reporting,\u201d the campaign comparison identifies the tester, but the counts cover a rolling 30-minute window. A zero baseline only shows what GA4 had reported at that moment. If events from an earlier attempt arrive late, they can supply the expected counts even when the current attempt emitted nothing. Require timestamped evidence tying both event names to the current run. When Realtime only provides aggregate counts, use the processed Events report and match the three events to the current action times in User explorer."
     ]
   },
-  "repairs": 10,
+  "repairs": 11,
   "pr": 16,
   "notices": [
     "needs-attention"
