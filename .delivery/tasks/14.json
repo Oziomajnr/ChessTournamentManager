@@ -5,8 +5,7 @@
   },
   "local": {
     "actor": "Oziomajnr",
-    "client": "a5f8e7c3da704061943fe560ae2da71d",
-    "reviewing": "439dc9ada53c714ff4eff156f33d30fff8070728"
+    "client": "a5f8e7c3da704061943fe560ae2da71d"
   },
   "plan": {
     "acceptance": [
@@ -24,11 +23,11 @@
     "release_notes": "Restores reporting of player and tournament activity in Google Analytics."
   },
   "review": {
-    "sha": "8de19024ef369aa9f410de1e5d990e6ec856f397",
+    "sha": "439dc9ada53c714ff4eff156f33d30fff8070728",
     "passed": false,
     "findings": [
-      "Medium \u2014 docs/android-analytics-verification.md, check 2. The procedure continues to the normal-collection run without verifying that the device accepted the debug-mode change or that the app relaunched successfully. A failed ADB command can leave the tester running in debug mode and turn a setup failure into an apparent GA4 ingestion failure. Make each command a prerequisite, read back `debug.firebase.analytics.app` and require `.none.` before relaunching, and stop the run if the launch fails. Apply the same readback check to the DebugView setup.",
-      "Review scope \u2014 I reviewed the supplied diff. This session exposed no workspace command tool, so I could not cross-check the event payloads, activity name, release verifier, or tests against the checkout. Exact-commit CI and the release controller retain their respective gates."
+      "[P2] Tie the DebugView evidence to the current test run in docs/android-analytics-verification.md, section 1. The guide tells testers to look for two player_added events and one tournament_created on the device, but prior attempts on that device can leave the same events and tournament parameters visible in DebugView. A retry could pass using stale events even if the current build emits none. Have the tester record the UTC time of each action and verify that two fresh player_added events and one fresh tournament_created event appear in the current run\u2019s window, then check the parameters on that tournament event.",
+      "Review scope was limited to the supplied diff. The app call sites, prerequisite release verifier, and repository tests were unavailable for independent inspection. Installed-build observations remain with the release controller after internal publication."
     ]
   },
   "repairs": 4,
