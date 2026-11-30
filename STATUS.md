@@ -18,8 +18,8 @@ flowchart LR
     subgraph integration["GitHub checks"]
         direction TB
         pull["Pull request"]
-        ci["CI checks<br/>CI pending<br/>#14"]:::occupied
-        merge["Merge"]
+        ci["CI checks"]
+        merge["Merge<br/>Awaiting merge<br/>#14"]:::occupied
         queue["Release queue"]
         pull --> ci --> merge --> queue
     end
@@ -45,4 +45,4 @@ flowchart LR
 | [#6 Raise release DEX obfuscation from 0% to at least 25% by February 2027](https://github.com/Oziomajnr/ChessTournamentManager/issues/6) | Backlog | A maintainer can label this issue agent-ready. | — |
 | [#7 Update the transitive AndroidX Fragment dependency flagged by Google Play](https://github.com/Oziomajnr/ChessTournamentManager/issues/7) | Production rollout | Waiting for Play to confirm 10%. | [PR #11](https://github.com/Oziomajnr/ChessTournamentManager/pull/11) · [Commit aa6417c](https://github.com/Oziomajnr/ChessTournamentManager/commit/aa6417cbf203aefbf552946f59f74e62709a514f) · [Production approval](https://github.com/Oziomajnr/ChessTournamentManager/actions/runs/45740723162) |
 | [#13 Invite organizers to support app development with a one-time donation](https://github.com/Oziomajnr/ChessTournamentManager/issues/13) | Backlog | A maintainer can label this issue agent-ready. | — |
-| [#14 Fix Android app events missing from Google Analytics](https://github.com/Oziomajnr/ChessTournamentManager/issues/14) | CI pending | Wait for build, policy and device checks on the PR commit. | [PR #16](https://github.com/Oziomajnr/ChessTournamentManager/pull/16) · [CI](https://github.com/Oziomajnr/ChessTournamentManager/actions/runs/46365224300) · [Commit 50b061c](https://github.com/Oziomajnr/ChessTournamentManager/commit/50b061c8d24c6335af20c02b6a702c3a914e8d38) |
+| [#14 Fix Android app events missing from Google Analytics](https://github.com/Oziomajnr/ChessTournamentManager/issues/14) | Awaiting merge | Merge when GitHub branch protection permits it. | [PR #16](https://github.com/Oziomajnr/ChessTournamentManager/pull/16) · [CI](https://github.com/Oziomajnr/ChessTournamentManager/actions/runs/46365224300) · [Commit 50b061c](https://github.com/Oziomajnr/ChessTournamentManager/commit/50b061c8d24c6335af20c02b6a702c3a914e8d38) |
