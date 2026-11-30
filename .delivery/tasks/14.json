@@ -5,8 +5,7 @@
   },
   "local": {
     "actor": "Oziomajnr",
-    "client": "a5f8e7c3da704061943fe560ae2da71d",
-    "reviewing": "36eb4e55eab7627d06d67fbd894bbfaf81991af8"
+    "client": "a5f8e7c3da704061943fe560ae2da71d"
   },
   "plan": {
     "acceptance": [
@@ -24,12 +23,12 @@
     "release_notes": "Restores reporting of player and tournament activity in Google Analytics."
   },
   "review": {
-    "sha": "8a243f07d47569346ac64ade43384b66b39526fe",
+    "sha": "36eb4e55eab7627d06d67fbd894bbfaf81991af8",
     "passed": false,
     "findings": [
-      "docs/android-analytics-verification.md, check 2, processed reporting path: The guide allows a pass when either event is missing from the Android stream\u2019s Events report, provided all three actions appear in User explorer. The acceptance criterion requires both event names in Realtime or Events. Require both rows in the stream-filtered Events report and use the tester\u2019s timeline to attribute them to this run. Keep the check pending while the report processes.",
-      "docs/android-analytics-verification.md, check 1, missing-event procedure: The guide tells testers to fail the check as soon as both bracketing screen views appear and the counts differ. Seeing the ending screen view establishes that it arrived, but intervening events can still arrive later. Add a bounded observation period and a final inspection of the same device and UTC window before treating missing events as a failure.",
-      "Review scope: The supplied diff changes documentation only. The protected release workflow, completed-AAB verifier, and their tests are absent from the review material, so the prerequisite that rejects placeholder Firebase configuration could not be assessed independently."
+      "[P2] The normal-reporting procedure can fail a run while GA4 is still processing it. In docs/android-analytics-verification.md, the 48-hour rule treats the two screen views as proof that all custom events for the window have finished processing. Those screen views establish tester activity, but the Events report and User explorer can update at different times. Keep the check pending when processing is still in progress, and distinguish a reporting timeout from a confirmed event failure in the release record.",
+      "[P2] The guide leaves the protected build prerequisite outside the supplied diff. Verify that maintainer PR #15 is present in the merge base and that its finished-bundle verifier accepts the registered configuration and rejects placeholder identifiers. The review material contains neither that implementation nor its tests, so this review cannot establish the pre-upload acceptance criterion.",
+      "[P3] The multi-device instructions in docs/android-analytics-verification.md say to set ANDROID_SERIAL. A plain shell assignment is invisible to child adb processes unless the variable is exported. Show `export ANDROID_SERIAL=<device-serial>` or pass `adb -s` consistently so the installer, version, and Analytics commands all target the selected device."
     ]
   },
   "repairs": 8,
