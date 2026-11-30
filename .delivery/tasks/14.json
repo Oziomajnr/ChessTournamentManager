@@ -6,7 +6,7 @@
   "local": {
     "actor": "Oziomajnr",
     "client": "a5f8e7c3da704061943fe560ae2da71d",
-    "submitted": "36eb4e55eab7627d06d67fbd894bbfaf81991af8"
+    "reviewing": "5c7f0b2917d4f9f8e4ef81732817e5aaab17cd29"
   },
   "plan": {
     "acceptance": [
@@ -32,7 +32,7 @@
       "[P3] The multi-device instructions in docs/android-analytics-verification.md say to set ANDROID_SERIAL. A plain shell assignment is invisible to child adb processes unless the variable is exported. Show `export ANDROID_SERIAL=<device-serial>` or pass `adb -s` consistently so the installer, version, and Analytics commands all target the selected device."
     ]
   },
-  "repairs": 8,
+  "repairs": 9,
   "pr": 16,
   "notices": [
     "needs-attention"
