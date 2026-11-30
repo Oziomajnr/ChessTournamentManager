@@ -5,8 +5,7 @@
   },
   "local": {
     "actor": "Oziomajnr",
-    "client": "a5f8e7c3da704061943fe560ae2da71d",
-    "reviewing": "8a243f07d47569346ac64ade43384b66b39526fe"
+    "client": "a5f8e7c3da704061943fe560ae2da71d"
   },
   "plan": {
     "acceptance": [
@@ -24,11 +23,12 @@
     "release_notes": "Restores reporting of player and tournament activity in Google Analytics."
   },
   "review": {
-    "sha": "ee0a06377b027c3186092c1f2cb1d9463d3d89dd",
+    "sha": "8a243f07d47569346ac64ade43384b66b39526fe",
     "passed": false,
     "findings": [
-      "[P2] Give missing events a terminal outcome in docs/android-analytics-verification.md. Check 1 says to troubleshoot when fresh events stay absent, and check 2 says to stay pending while the reporting path cannot identify the tester and its events. The closing instruction requires a failure once reporting has finished, but the guide never explains how to establish that for the test window. Define when to switch from Realtime to processed reporting, what evidence establishes that the tester\u2019s normal-run window has been processed, and when to record a failure. Cover the case where only one expected event name arrives and the case where neither arrives.",
-      "Review scope was limited to the supplied diff. The merged release workflow, completed-AAB verifier, positive and placeholder fixtures, Android event call sites, and CI results were unavailable for inspection. The diff therefore does not establish that the prerequisite build rejects placeholder Firebase configuration. Play installation, DebugView, and GA4 observations remain post-upload evidence for the release controller."
+      "docs/android-analytics-verification.md, check 2, processed reporting path: The guide allows a pass when either event is missing from the Android stream\u2019s Events report, provided all three actions appear in User explorer. The acceptance criterion requires both event names in Realtime or Events. Require both rows in the stream-filtered Events report and use the tester\u2019s timeline to attribute them to this run. Keep the check pending while the report processes.",
+      "docs/android-analytics-verification.md, check 1, missing-event procedure: The guide tells testers to fail the check as soon as both bracketing screen views appear and the counts differ. Seeing the ending screen view establishes that it arrived, but intervening events can still arrive later. Add a bounded observation period and a final inspection of the same device and UTC window before treating missing events as a failure.",
+      "Review scope: The supplied diff changes documentation only. The protected release workflow, completed-AAB verifier, and their tests are absent from the review material, so the prerequisite that rejects placeholder Firebase configuration could not be assessed independently."
     ]
   },
   "repairs": 7,
