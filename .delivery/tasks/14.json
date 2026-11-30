@@ -6,7 +6,7 @@
   "local": {
     "actor": "Oziomajnr",
     "client": "a5f8e7c3da704061943fe560ae2da71d",
-    "submitted": "c4936f148c743775c9b221b3f53b87cb8ba82298"
+    "reviewing": "50b061c8d24c6335af20c02b6a702c3a914e8d38"
   },
   "plan": {
     "acceptance": [
@@ -32,7 +32,7 @@
       "The proposed diff contains documentation only. I could review the procedures for both post-upload checks from the supplied material. The release verifier, its regression tests, and the event call sites were unavailable for independent inspection, so their behavior and coverage remain unverified in this review."
     ]
   },
-  "repairs": 11,
+  "repairs": 12,
   "pr": 16,
   "notices": [
     "needs-attention"
