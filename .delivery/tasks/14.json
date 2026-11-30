@@ -6,7 +6,7 @@
   "local": {
     "actor": "Oziomajnr",
     "client": "a5f8e7c3da704061943fe560ae2da71d",
-    "submitted": "ee0a06377b027c3186092c1f2cb1d9463d3d89dd"
+    "reviewing": "8a243f07d47569346ac64ade43384b66b39526fe"
   },
   "plan": {
     "acceptance": [
@@ -31,7 +31,7 @@
       "Review scope was limited to the supplied diff. The merged release workflow, completed-AAB verifier, positive and placeholder fixtures, Android event call sites, and CI results were unavailable for inspection. The diff therefore does not establish that the prerequisite build rejects placeholder Firebase configuration. Play installation, DebugView, and GA4 observations remain post-upload evidence for the release controller."
     ]
   },
-  "repairs": 6,
+  "repairs": 7,
   "pr": 16,
   "notices": [
     "needs-attention"
