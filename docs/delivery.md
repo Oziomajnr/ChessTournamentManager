@@ -115,6 +115,7 @@ Sparse samples or pending Play review hold the current stage. A measured regress
 | `delivery-agent` | `OPENAI_API_KEY` | Optional hosted model jobs when explicitly enabled |
 | `pr-creation` | `PR_APP_CLIENT_ID` environment variable, `PR_APP_PRIVATE_KEY` environment secret | Opens task PRs from the main-branch job |
 | `android-build` | `FIREBASE_PROJECT_ID`, `FIREBASE_API_KEY`, `FIREBASE_WRITE_KEY` | Client configuration for the app’s Publish to web feature |
+| `android-build` | `FIREBASE_ANDROID_GOOGLE_SERVICES_JSON` | The full Android SDK JSON downloaded from Firebase for `com.chunkymonkey.chess.tournament`. The build verifies the app and project IDs in the AAB before signing. |
 | `android-signing` | `ANDROID_UPLOAD_KEYSTORE_B64`, `ANDROID_UPLOAD_KEY_ALIAS`, `ANDROID_UPLOAD_STORE_PASSWORD`, `ANDROID_UPLOAD_KEY_PASSWORD` | Android upload signature |
 | `play-publishing` | `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` | Internal distribution, approved production transitions and Android vitals |
 | `production` | Required maintainer reviewer, administrator bypass disabled | Records approval for the exact signed artifact |

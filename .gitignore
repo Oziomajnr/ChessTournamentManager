@@ -21,3 +21,4 @@ __pycache__/
 
 # Firebase local cache
 web/.firebase/
+/app/src/release/google-services.json

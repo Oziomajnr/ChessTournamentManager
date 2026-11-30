@@ -25,11 +25,13 @@ Android app for running chess tournaments: Swiss (FIDE C.04.1 style) and Round R
 ./gradlew assembleDebug
 ```
 
-For a local Play release, configure the upload keystore and the production Firebase client settings for “Publish to web” in `local.properties`. Set `PLAY_VERSION_CODE` to an unused integer higher than every version code uploaded in Play Console. Run the following from the repository root.
+For a local Play release, configure the upload keystore and the Firebase settings for “Publish to web” in `local.properties`. Download the Android app’s `google-services.json` from the [Firebase project settings](https://console.firebase.google.com/project/chess-tournament-manager-cea30/settings/general/android:com.chunkymonkey.chess.tournament). Set `BUNDLETOOL_JAR` to the path to [bundletool 1.18.3](https://github.com/google/bundletool/releases/tag/1.18.3) and `PLAY_VERSION_CODE` to an unused integer above all codes in Play Console. Run these commands from the repository root.
 
 ```bash
+python3 -m delivery.adapters.android_analytics configure . < /path/to/google-services.json
 ./gradlew :app:bundleRelease -PdeliveryVersionCode="${PLAY_VERSION_CODE:?Set an unused Play version code}"
 ./scripts/verify_play_policy.sh --require-bundle
+python3 -m delivery.adapters.android_analytics verify app/build/outputs/bundle/release/app-release.aab --bundletool "$BUNDLETOOL_JAR"
 ```
 
 The debug APK is at `app/build/outputs/apk/debug/app-debug.apk`. The Google Play upload is the signed Android App Bundle at `app/build/outputs/bundle/release/app-release.aab`. Play generates the APKs delivered to users from that bundle. [Android App Bundles](https://developer.android.com/guide/app-bundle)
