@@ -10,8 +10,8 @@ flowchart LR
         direction TB
         backlog["Backlog<br/>#6 #13"]:::occupied
         ready["Ready for pickup"]
-        plan["Planning<br/>Planning locally<br/>#14"]:::occupied
-        code["Implementation"]
+        plan["Planning"]
+        code["Implementation<br/>Implementing locally<br/>#14"]:::occupied
         review["Code review"]
         backlog --> ready --> plan --> code --> review
     end
@@ -45,4 +45,4 @@ flowchart LR
 | [#6 Raise release DEX obfuscation from 0% to at least 25% by February 2027](https://github.com/Oziomajnr/ChessTournamentManager/issues/6) | Backlog | A maintainer can label this issue agent-ready. | — |
 | [#7 Update the transitive AndroidX Fragment dependency flagged by Google Play](https://github.com/Oziomajnr/ChessTournamentManager/issues/7) | Production rollout | Waiting for Play to confirm 10%. | [PR #11](https://github.com/Oziomajnr/ChessTournamentManager/pull/11) · [Commit aa6417c](https://github.com/Oziomajnr/ChessTournamentManager/commit/aa6417cbf203aefbf552946f59f74e62709a514f) · [Production approval](https://github.com/Oziomajnr/ChessTournamentManager/actions/runs/45740723162) |
 | [#13 Invite organizers to support app development with a one-time donation](https://github.com/Oziomajnr/ChessTournamentManager/issues/13) | Backlog | A maintainer can label this issue agent-ready. | — |
-| [#14 Fix Android app events missing from Google Analytics](https://github.com/Oziomajnr/ChessTournamentManager/issues/14) | Planning locally | Oziomajnr records acceptance criteria and checks. | — |
+| [#14 Fix Android app events missing from Google Analytics](https://github.com/Oziomajnr/ChessTournamentManager/issues/14) | Implementing locally | Oziomajnr implements the saved plan in the task worktree. | — |
