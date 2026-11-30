@@ -2,14 +2,15 @@
 
 Use the signed release identified on the delivery issue and a dedicated tester enrolled in the Play internal track. To identify this installation in normal GA4 reports, use a fresh tester profile. Generate a unique `utm_campaign` value for this run (for example, `ctm-14-` followed by a UUID). In Google's Play Campaign URL Builder, enter package `com.chunkymonkey.chess.tournament`, source `internal-qa`, medium `test`, and that campaign value. Keep the link on this tester. With Analytics debug mode off, open the link on the enrolled device, install from Google Play, and launch the app once so Analytics can collect the install referrer. An existing tester installation also works if its Analytics app-instance ID is already known and can be matched in User explorer. [Google Play campaign links](https://support.google.com/analytics/answer/10917952?hl=en) · [GA4 User explorer](https://support.google.com/analytics/answer/9283607?hl=en)
 
-Set `ANDROID_SERIAL` to the device shown by `adb devices` if several are connected.
+Set `ANDROID_SERIAL` to the device shown by `adb devices` if several are connected. Run these commands on that device immediately before and immediately after **each** of the two event runs. Save all four timestamped observations with the release evidence.
 
 ```sh
+date -u '+%Y-%m-%dT%H:%M:%SZ'
 adb shell pm list packages -i com.chunkymonkey.chess.tournament
 adb shell dumpsys package com.chunkymonkey.chess.tournament | grep -m 1 versionCode=
 ```
 
-Confirm that the installer is `com.android.vending` and that the version code matches the candidate. Both checks below use GA4 property `527478838` and Android stream `14165573445`. Record the candidate’s commit, version code and bundle SHA-256 along with each UTC test window. [Firebase project and stream](https://console.firebase.google.com/project/chess-tournament-manager-cea30/settings/integrations/analytics)
+Confirm that every observation shows installer `com.android.vending` and the version code of the candidate identified on the issue. If the version or installer changes during or between runs, keep both checks pending and repeat both from the start on the intended Play candidate. Both checks use GA4 property `527478838` and Android stream `14165573445`. Record the candidate’s commit, version code and bundle SHA-256 along with each UTC test window. [Firebase project and stream](https://console.firebase.google.com/project/chess-tournament-manager-cea30/settings/integrations/analytics)
 
 The protected build checks the package, Firebase project `chess-tournament-manager-cea30`, and registered Android app ID in the finished bundle before signing. The same bundle check is available when reproducing a configuration problem locally. [Local release checks](../README.md#build)
 
