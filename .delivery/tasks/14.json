@@ -6,7 +6,7 @@
   "local": {
     "actor": "Oziomajnr",
     "client": "a5f8e7c3da704061943fe560ae2da71d",
-    "submitted": "456bebcb2fe486ec728b7286299f332171c0edb6"
+    "reviewing": "ee0a06377b027c3186092c1f2cb1d9463d3d89dd"
   },
   "plan": {
     "acceptance": [
@@ -31,7 +31,7 @@
       "The supplied diff contains only documentation. I could assess the test procedure, but the merged release workflow from PR #15, the completed-bundle verifier, and its tests were outside the available review material."
     ]
   },
-  "repairs": 5,
+  "repairs": 6,
   "pr": 16,
   "notices": [
     "needs-attention"
