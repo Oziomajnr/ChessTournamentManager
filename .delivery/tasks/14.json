@@ -6,7 +6,7 @@
   "local": {
     "actor": "Oziomajnr",
     "client": "a5f8e7c3da704061943fe560ae2da71d",
-    "submitted": "b9f2337899ef8a5e9a6eba402975611e8ab3004c"
+    "reviewing": "8de19024ef369aa9f410de1e5d990e6ec856f397"
   },
   "plan": {
     "acceptance": [
@@ -32,9 +32,8 @@
       "Review scope was limited to the supplied diff. The prerequisite release verifier in PR #15, the analytics call sites, and the repository tests were unavailable for inspection."
     ]
   },
-  "repairs": 2,
+  "repairs": 3,
   "pr": 16,
-  "attention": "The change still fails CI or independent review after two repairs. https://github.com/Oziomajnr/ChessTournamentManager/pull/16",
   "notices": [
     "needs-attention"
   ]
