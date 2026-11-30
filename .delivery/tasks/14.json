@@ -5,8 +5,7 @@
   },
   "local": {
     "actor": "Oziomajnr",
-    "client": "a5f8e7c3da704061943fe560ae2da71d",
-    "reviewing": "5c7f0b2917d4f9f8e4ef81732817e5aaab17cd29"
+    "client": "a5f8e7c3da704061943fe560ae2da71d"
   },
   "plan": {
     "acceptance": [
@@ -24,12 +23,10 @@
     "release_notes": "Restores reporting of player and tournament activity in Google Analytics."
   },
   "review": {
-    "sha": "36eb4e55eab7627d06d67fbd894bbfaf81991af8",
+    "sha": "5c7f0b2917d4f9f8e4ef81732817e5aaab17cd29",
     "passed": false,
     "findings": [
-      "[P2] The normal-reporting procedure can fail a run while GA4 is still processing it. In docs/android-analytics-verification.md, the 48-hour rule treats the two screen views as proof that all custom events for the window have finished processing. Those screen views establish tester activity, but the Events report and User explorer can update at different times. Keep the check pending when processing is still in progress, and distinguish a reporting timeout from a confirmed event failure in the release record.",
-      "[P2] The guide leaves the protected build prerequisite outside the supplied diff. Verify that maintainer PR #15 is present in the merge base and that its finished-bundle verifier accepts the registered configuration and rejects placeholder identifiers. The review material contains neither that implementation nor its tests, so this review cannot establish the pre-upload acceptance criterion.",
-      "[P3] The multi-device instructions in docs/android-analytics-verification.md say to set ANDROID_SERIAL. A plain shell assignment is invisible to child adb processes unless the variable is exported. Show `export ANDROID_SERIAL=<device-serial>` or pass `adb -s` consistently so the installer, version, and Analytics commands all target the selected device."
+      "docs/android-analytics-verification.md, DebugView check. A tester can record a pass without matching either of the run\u2019s screen views. The guide requires `backup` and `tournament_detail` only when deciding whether missing events indicate failure. Selecting an ADB serial identifies the command target, but it does not identify the corresponding timeline in Firebase. Require both screen views on the selected DebugView timeline at the recorded action times before accepting the three custom events and tournament parameters. Keep the check pending if the timeline cannot be tied to the tester\u2019s run."
     ]
   },
   "repairs": 9,
