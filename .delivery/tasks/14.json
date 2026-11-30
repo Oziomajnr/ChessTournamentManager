@@ -5,8 +5,7 @@
   },
   "local": {
     "actor": "Oziomajnr",
-    "client": "a5f8e7c3da704061943fe560ae2da71d",
-    "reviewing": "8de19024ef369aa9f410de1e5d990e6ec856f397"
+    "client": "a5f8e7c3da704061943fe560ae2da71d"
   },
   "plan": {
     "acceptance": [
@@ -24,12 +23,11 @@
     "release_notes": "Restores reporting of player and tournament activity in Google Analytics."
   },
   "review": {
-    "sha": "b9f2337899ef8a5e9a6eba402975611e8ab3004c",
+    "sha": "8de19024ef369aa9f410de1e5d990e6ec856f397",
     "passed": false,
     "findings": [
-      "[P2] docs/android-analytics-verification.md:37 \u2014 The guide offers User explorer as an alternative for an existing installation, then tells the tester to keep check 2 pending whenever the campaign is missing. That would block a valid result from the documented app-instance ID path. Make the pending condition depend on the evidence path used, and state that the exact tester timeline must show both event names within the recorded UTC window.",
-      "[P2] docs/android-analytics-verification.md:35 \u2014 The guide uses baseline subtraction for Realtime without accounting for its rolling 30-minute window. Earlier events can age out while the new events arrive, so a correct run can fail the required count increase. For Realtime, require a zero baseline for both event names under the unique tester comparison and capture the result while all three test actions are still within the window. Use the processed-report path if the Realtime window expires.",
-      "Review scope was limited to the supplied diff. The prerequisite release verifier in PR #15, the analytics call sites, and the repository tests were unavailable for inspection."
+      "Medium \u2014 docs/android-analytics-verification.md, check 2. The procedure continues to the normal-collection run without verifying that the device accepted the debug-mode change or that the app relaunched successfully. A failed ADB command can leave the tester running in debug mode and turn a setup failure into an apparent GA4 ingestion failure. Make each command a prerequisite, read back `debug.firebase.analytics.app` and require `.none.` before relaunching, and stop the run if the launch fails. Apply the same readback check to the DebugView setup.",
+      "Review scope \u2014 I reviewed the supplied diff. This session exposed no workspace command tool, so I could not cross-check the event payloads, activity name, release verifier, or tests against the checkout. Exact-commit CI and the release controller retain their respective gates."
     ]
   },
   "repairs": 3,
