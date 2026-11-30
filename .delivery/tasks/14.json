@@ -5,8 +5,7 @@
   },
   "local": {
     "actor": "Oziomajnr",
-    "client": "a5f8e7c3da704061943fe560ae2da71d",
-    "reviewing": "fd3ff1a34b44638394cdf968e351789257d9a8fe"
+    "client": "a5f8e7c3da704061943fe560ae2da71d"
   },
   "plan": {
     "acceptance": [
@@ -22,5 +21,13 @@
       "On that same Play-installed candidate, disable Analytics debug mode, relaunch, and repeat with two fresh players. Verify fresh player_added and tournament_created events for the Android stream 14165573445 in GA4 property 527478838 using Realtime or the processed Events report. Record version code, bundle SHA-256, UTC window, report and event names. Keep the check pending while reporting processes."
     ],
     "release_notes": "Restores reporting of player and tournament activity in Google Analytics."
+  },
+  "review": {
+    "sha": "fd3ff1a34b44638394cdf968e351789257d9a8fe",
+    "passed": false,
+    "findings": [
+      "[P2] docs/android-analytics-verification.md:34 \u2014 An increase in stream-wide GA4 counts can come from other users or delayed uploads. The Android stream and UTC window alone cannot tie either event to the Play internal candidate, so check 2 can pass even if that candidate sends neither event. Before merge, specify and require a way to attribute both events to the test run, such as a GA4 report filter for a test-only identifier carried by both events. Keep the check pending when the available report cannot establish that attribution.",
+      "Review scope was limited to the supplied diff and issue material. The app event call sites, PR #15 release verifier, and repository tests were unavailable for direct inspection. The release controller collects the installed-build and Analytics observations after internal publication."
+    ]
   }
 }
