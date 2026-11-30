@@ -6,7 +6,7 @@
   "local": {
     "actor": "Oziomajnr",
     "client": "a5f8e7c3da704061943fe560ae2da71d",
-    "submitted": "8a243f07d47569346ac64ade43384b66b39526fe"
+    "reviewing": "36eb4e55eab7627d06d67fbd894bbfaf81991af8"
   },
   "plan": {
     "acceptance": [
@@ -32,7 +32,7 @@
       "Review scope: The supplied diff changes documentation only. The protected release workflow, completed-AAB verifier, and their tests are absent from the review material, so the prerequisite that rejects placeholder Firebase configuration could not be assessed independently."
     ]
   },
-  "repairs": 7,
+  "repairs": 8,
   "pr": 16,
   "notices": [
     "needs-attention"
