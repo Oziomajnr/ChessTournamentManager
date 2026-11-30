@@ -6,7 +6,7 @@
   "local": {
     "actor": "Oziomajnr",
     "client": "a5f8e7c3da704061943fe560ae2da71d",
-    "submitted": "5c7f0b2917d4f9f8e4ef81732817e5aaab17cd29"
+    "reviewing": "d937041637352b7dfb7518eed0a169f99aaafb1f"
   },
   "plan": {
     "acceptance": [
@@ -30,7 +30,7 @@
       "docs/android-analytics-verification.md, DebugView check. A tester can record a pass without matching either of the run\u2019s screen views. The guide requires `backup` and `tournament_detail` only when deciding whether missing events indicate failure. Selecting an ADB serial identifies the command target, but it does not identify the corresponding timeline in Firebase. Require both screen views on the selected DebugView timeline at the recorded action times before accepting the three custom events and tournament parameters. Keep the check pending if the timeline cannot be tied to the tester\u2019s run."
     ]
   },
-  "repairs": 9,
+  "repairs": 10,
   "pr": 16,
   "notices": [
     "needs-attention"
