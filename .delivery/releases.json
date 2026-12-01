@@ -52,7 +52,9 @@
       },
       "reviewer": "Oziomajnr",
       "run": "45740723162"
-    }
+    },
+    "observed_percent": 10.0,
+    "stage_since": 1796094152
   },
   "last_build": 6,
   "notices": [
