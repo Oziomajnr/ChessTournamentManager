@@ -1,5 +1,15 @@
 {
-  "active": null,
+  "active": {
+    "issue": 14,
+    "pr": 16,
+    "revision": "06df01b4ba57c5b4f486075bc9cf25307781bafb",
+    "notes": "Restores reporting of player and tournament activity in Google Analytics.",
+    "post_upload_checks": [
+      "On the Play-installed internal candidate, verify its installer and version code. Enable Analytics debug mode and relaunch. Add two fresh players in Players and create a one-round Swiss tournament with them. In Firebase DebugView observe two player_added events and one tournament_created with format=swiss, player_count=2 and total_rounds=1 on the test device. Record the version code, bundle SHA-256, UTC test window, event names and parameters.",
+      "On that same Play-installed candidate, disable Analytics debug mode, relaunch, and repeat with two fresh players. Verify fresh player_added and tournament_created events for the Android stream 14165573445 in GA4 property 527478838 using Realtime or the processed Events report. Record version code, bundle SHA-256, UTC window, report and event names. Keep the check pending while reporting processes."
+    ],
+    "supersedes": []
+  },
   "last_build": 6,
   "notices": [
     "post-upload-6",
