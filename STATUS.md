@@ -25,8 +25,8 @@ flowchart LR
     end
     subgraph distribution["Google Play"]
         direction TB
-        build["Build and sign<br/>Signed bundle ready<br/>#14"]:::occupied
-        internal["Internal distribution"]
+        build["Build and sign"]
+        internal["Internal distribution<br/>#14"]:::occupied
         reports["Post-upload checks"]
         device["Device check"]
         approval["Owner approval"]
@@ -44,7 +44,7 @@ flowchart LR
 | --- | --- | --- | --- |
 | [#6 Raise release DEX obfuscation from 0% to at least 25% by February 2027](https://github.com/Oziomajnr/ChessTournamentManager/issues/6) | Backlog | A maintainer can label this issue agent-ready. | — |
 | [#13 Invite organizers to support app development with a one-time donation](https://github.com/Oziomajnr/ChessTournamentManager/issues/13) | Backlog | A maintainer can label this issue agent-ready. | — |
-| [#14 Fix Android app events missing from Google Analytics](https://github.com/Oziomajnr/ChessTournamentManager/issues/14) | Signed bundle ready | Upload the verified bundle to internal testing. | [PR #16](https://github.com/Oziomajnr/ChessTournamentManager/pull/16) · [Commit 50b061c](https://github.com/Oziomajnr/ChessTournamentManager/commit/50b061c8d24c6335af20c02b6a702c3a914e8d38) |
+| [#14 Fix Android app events missing from Google Analytics](https://github.com/Oziomajnr/ChessTournamentManager/issues/14) | Internal distribution | Waiting for Play to confirm internal availability. | [PR #16](https://github.com/Oziomajnr/ChessTournamentManager/pull/16) · [Commit 50b061c](https://github.com/Oziomajnr/ChessTournamentManager/commit/50b061c8d24c6335af20c02b6a702c3a914e8d38) |
 
 ## Closed issues
 

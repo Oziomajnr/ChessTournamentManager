@@ -143,9 +143,9 @@
       "title": "Fix Android app events missing from Google Analytics",
       "url": "https://github.com/Oziomajnr/ChessTournamentManager/issues/14",
       "state": "open",
-      "stage": "Signed bundle ready",
-      "detail": "Upload the verified bundle to internal testing.",
-      "step": "build",
+      "stage": "Internal distribution",
+      "detail": "Waiting for Play to confirm internal availability.",
+      "step": "internal",
       "links": [
         {
           "label": "PR #16",
