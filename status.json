@@ -143,9 +143,9 @@
       "title": "Fix Android app events missing from Google Analytics",
       "url": "https://github.com/Oziomajnr/ChessTournamentManager/issues/14",
       "state": "open",
-      "stage": "Internal distribution",
-      "detail": "Waiting for Play to confirm internal availability.",
-      "step": "internal",
+      "stage": "Awaiting post-upload evidence",
+      "detail": "Waiting for post-upload check 1: On the Play-installed internal candidate, verify its installer and version code. Enable Analytics debug mode and relaunch. Add two fresh players in Players and create a one-round Swiss tournament with them. In Firebase DebugView observe two player_added events and one tournament_created with format=swiss, player_count=2 and total_rounds=1 on the test device. Record the version code, bundle SHA-256, UTC test window, event names and parameters.",
+      "step": "reports",
       "links": [
         {
           "label": "PR #16",
