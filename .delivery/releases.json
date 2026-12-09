@@ -13,7 +13,8 @@
     "sha256": "b5ed70e04b21cd74dfc4d9c9d58292a74e686aa3c97f66916f1e4f2f756edd7a",
     "intent": {
       "action": "publish_test",
-      "percent": 0
+      "percent": 0,
+      "edit": "13655256518136045544"
     }
   },
   "last_build": 7,
