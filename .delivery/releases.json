@@ -11,10 +11,9 @@
     "supersedes": [],
     "build": 7,
     "sha256": "b5ed70e04b21cd74dfc4d9c9d58292a74e686aa3c97f66916f1e4f2f756edd7a",
-    "intent": {
+    "submitted": {
       "action": "publish_test",
-      "percent": 0,
-      "edit": "13655256518136045544"
+      "percent": 0
     }
   },
   "last_build": 7,
