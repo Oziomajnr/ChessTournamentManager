@@ -9,7 +9,8 @@
       "On that same Play-installed candidate, disable Analytics debug mode, relaunch, and repeat with two fresh players. Verify fresh player_added and tournament_created events for the Android stream 14165573445 in GA4 property 527478838 using Realtime or the processed Events report. Record version code, bundle SHA-256, UTC window, report and event names. Keep the check pending while reporting processes."
     ],
     "supersedes": [],
-    "build": 7
+    "build": 7,
+    "sha256": "b5ed70e04b21cd74dfc4d9c9d58292a74e686aa3c97f66916f1e4f2f756edd7a"
   },
   "last_build": 7,
   "notices": [
