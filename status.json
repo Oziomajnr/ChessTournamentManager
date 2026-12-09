@@ -113,10 +113,10 @@
       "number": 7,
       "title": "Update the transitive AndroidX Fragment dependency flagged by Google Play",
       "url": "https://github.com/Oziomajnr/ChessTournamentManager/issues/7",
-      "state": "open",
-      "stage": "Live at 10.0%",
-      "detail": "Wait for sufficient healthy crash and ANR data.",
-      "step": "rollout",
+      "state": "closed",
+      "stage": "Published at 100%",
+      "detail": "Production availability confirmed.",
+      "step": "published",
       "links": [
         {
           "label": "PR #11",
@@ -125,10 +125,6 @@
         {
           "label": "Commit aa6417c",
           "url": "https://github.com/Oziomajnr/ChessTournamentManager/commit/aa6417cbf203aefbf552946f59f74e62709a514f"
-        },
-        {
-          "label": "Production approval",
-          "url": "https://github.com/Oziomajnr/ChessTournamentManager/actions/runs/45740723162"
         }
       ]
     },
