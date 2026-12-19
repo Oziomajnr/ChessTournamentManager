@@ -156,6 +156,16 @@
           "url": "https://github.com/Oziomajnr/ChessTournamentManager/commit/50b061c8d24c6335af20c02b6a702c3a914e8d38"
         }
       ]
+    },
+    {
+      "number": 17,
+      "title": "Request an in-app review after three app sessions",
+      "url": "https://github.com/Oziomajnr/ChessTournamentManager/issues/17",
+      "state": "open",
+      "stage": "Backlog",
+      "detail": "A maintainer can label this issue agent-ready.",
+      "step": "backlog",
+      "links": []
     }
   ]
 }
