@@ -14,6 +14,18 @@
     "submitted": {
       "action": "publish_test",
       "percent": 0
+    },
+    "post_upload_reports": {
+      "On the Play-installed internal candidate, verify its installer and version code. Enable Analytics debug mode and relaunch. Add two fresh players in Players and create a one-round Swiss tournament with them. In Firebase DebugView observe two player_added events and one tournament_created with format=swiss, player_count=2 and total_rounds=1 on the test device. Record the version code, bundle SHA-256, UTC test window, event names and parameters.": {
+        "artifact": {
+          "revision": "06df01b4ba57c5b4f486075bc9cf25307781bafb",
+          "build": 7,
+          "sha256": "b5ed70e04b21cd74dfc4d9c9d58292a74e686aa3c97f66916f1e4f2f756edd7a"
+        },
+        "result": "passed",
+        "evidence": "On 2026-12-26 UTC, Play installer com.android.vending and version 7 confirmed at 11:19:30 and 11:24:34. Firebase DebugView showed backup at 11:19:33, player_added at 11:20:01 and 11:20:09, tournament_created at 11:24:26 (format=swiss, player_count=2, total_rounds=1), and tournament_detail at 11:24:31 on the same timeline, matching device actions.",
+        "actor": "Oziomajnr"
+      }
     }
   },
   "last_build": 7,
