@@ -4,8 +4,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.People
+import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.EmojiEvents
 import androidx.compose.material.icons.outlined.People
 import androidx.compose.material.icons.outlined.SaveAlt
@@ -22,11 +24,6 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.material.icons.filled.Bookmark
-import androidx.compose.material.icons.outlined.BookmarkBorder
-import com.chunkymonkey.chess.tournament.following.FollowingModel
-import com.chunkymonkey.chess.tournament.following.FollowingScreen
-import com.chunkymonkey.chess.tournament.following.PlayerScreen
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -34,6 +31,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import com.chunkymonkey.chess.tournament.db.entity.Player
+import com.chunkymonkey.chess.tournament.following.FollowingModel
+import com.chunkymonkey.chess.tournament.following.FollowingScreen
+import com.chunkymonkey.chess.tournament.following.PlayerScreen
 import com.chunkymonkey.chess.tournament.viewmodel.PlayerViewModel
 import com.chunkymonkey.chess.tournament.viewmodel.TournamentViewModel
 

@@ -11,9 +11,9 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.chunkymonkey.chess.tournament.analytics.AppAnalytics
 import com.chunkymonkey.chess.tournament.following.FollowingModel
+import com.chunkymonkey.chess.tournament.following.LinkedTournament
 import com.chunkymonkey.chess.tournament.following.TournamentLinks
 import com.chunkymonkey.chess.tournament.ui.navigation.ChessTournamentNavGraph
-import com.chunkymonkey.chess.tournament.following.LinkedTournament
 import com.chunkymonkey.chess.tournament.ui.theme.ChessTournamentTheme
 import com.chunkymonkey.chess.tournament.viewmodel.BackupViewModel
 import com.chunkymonkey.chess.tournament.viewmodel.PlayerViewModel

@@ -2,7 +2,6 @@ package com.chunkymonkey.chess.tournament.following
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
-import androidx.core.net.toUri
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -25,10 +24,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.core.net.toUri
 import androidx.lifecycle.compose.LifecycleResumeEffect
-import kotlinx.coroutines.launch
 import java.text.DateFormat
 import java.util.Date
+import kotlinx.coroutines.launch
 
 @Composable
 internal fun LinkedTournament(model: FollowingModel) {
@@ -53,7 +53,7 @@ internal fun LinkedTournament(model: FollowingModel) {
 
 @Composable
 internal fun FollowingScreen(model: FollowingModel) {
-    var input by rememberSaveable { mutableStateOf("") }
+    var input by remember { mutableStateOf("") }
     LazyColumn(
         Modifier.fillMaxSize().imePadding(), contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)

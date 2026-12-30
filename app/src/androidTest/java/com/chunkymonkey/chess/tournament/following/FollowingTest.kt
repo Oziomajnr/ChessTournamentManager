@@ -5,6 +5,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -15,7 +16,11 @@ import androidx.lifecycle.viewModelScope
 import androidx.test.platform.app.InstrumentationRegistry
 import com.chunkymonkey.chess.tournament.ChessTournamentApp
 import com.chunkymonkey.chess.tournament.MainActivity
+import com.chunkymonkey.chess.tournament.db.entity.*
+import com.chunkymonkey.chess.tournament.engine.RoundRobinEngine
+import com.chunkymonkey.chess.tournament.engine.SwissPairingEngine
 import com.chunkymonkey.chess.tournament.ui.theme.ChessTournamentTheme
+import com.chunkymonkey.chess.tournament.web.WebPublisher
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
@@ -109,7 +114,7 @@ class FollowingTest {
             }
         }
         val result = AtomicReference(response(200))
-        val model = FollowingModel(app, SavedStateHandle(), store) { result.get() }
+        val model = FollowingModel(app, SavedStateHandle(), FollowingLibrary(store)) { result.get() }
         ui.runOnUiThread {
             ui.activity.setContent {
                 ChessTournamentTheme {
@@ -182,7 +187,7 @@ class FollowingTest {
         val root = app.cacheDir.resolve(UUID.randomUUID().toString())
         val code = "Exit3456"
         val snapshot = event()
-        fun launch(result: ReadResult) = FollowingModel(app, SavedStateHandle(), FollowingStore(root)) { result }
+        fun launch(result: ReadResult) = FollowingModel(app, SavedStateHandle(), FollowingLibrary(FollowingStore(root))) { result }
             .apply { open(code); refresh() }
         val first = ui.runOnIdle { launch(ReadResult.Loaded(snapshot)) }
         ui.waitUntil(5000) { first.viewer?.busy == false }
@@ -205,6 +210,121 @@ class FollowingTest {
         assertTrue(last.bookmarks.isEmpty())
         assertNull(last.viewer?.event)
         root.delete()
+    }
+
+    @Test fun rejectedInputIsNotRestoredAfterRecreation() {
+        ui.onNodeWithText("Following").performClick()
+        ui.onNode(hasSetTextAction()).performTextInput("https://example.invalid/t/Code9876?private=discard")
+        ui.onNodeWithText("Open tournament").performClick()
+        waitFor("Enter a valid")
+        ui.activityRule.scenario.recreate()
+        waitFor("Open tournament")
+        ui.onAllNodesWithText("private=discard", substring = true).assertCountEquals(0)
+        ui.onNodeWithText("Open tournament").assertIsNotEnabled()
+    }
+
+    @Test fun twoViewersShareSelectionAndAnOldRefreshCannotRefollow() {
+        val root = app.cacheDir.resolve(UUID.randomUUID().toString())
+        val code = "Twin2345"
+        val library = ui.runOnIdle { FollowingLibrary(FollowingStore(root)) }
+        val snapshot = event()
+        fun openModel() = FollowingModel(app, SavedStateHandle(), library) { ReadResult.Loaded(snapshot) }
+            .apply { open(code); refresh() }
+        val first = ui.runOnIdle { openModel() }
+        ui.waitUntil(5000) { first.viewer?.busy == false }
+        val second = ui.runOnIdle { first.follow(); openModel() }
+        ui.waitUntil(5000) { second.viewer?.busy == false }
+        ui.runOnIdle { second.choose(12); first.refresh() }
+        ui.waitUntil(5000) { first.viewer?.busy == false }
+        assertEquals(12L, first.selected)
+        assertEquals(12L, second.selected)
+        ui.runOnIdle { second.unfollow(code); first.refresh() }
+        ui.waitUntil(5000) { first.viewer?.busy == false }
+        assertTrue(first.bookmarks.isEmpty())
+        assertTrue(second.bookmarks.isEmpty())
+        assertNull(runBlocking { library.cached(code) })
+        assertTrue(FollowingStore(root).list().isEmpty())
+        root.delete()
+    }
+
+    @Test fun failedSelectionReturnsToWatchingEvenOnReopen() {
+        val root = app.cacheDir.resolve(UUID.randomUUID().toString())
+        val code = "Roll2345"
+        val store = object : FollowingStore(root) {
+            override fun save(bookmark: Bookmark, event: PublishedEvent?) {
+                if (bookmark.selected != null) throw IOException("Test failure")
+                super.save(bookmark, event)
+            }
+        }
+        val snapshot = event()
+        store.save(Bookmark(code, snapshot.name, null), snapshot)
+        val saved = SavedStateHandle()
+        val model = ui.runOnIdle {
+            FollowingModel(app, saved, FollowingLibrary(store)) { ReadResult.Unavailable }
+                .apply { open(code); refresh() }
+        }
+        ui.waitUntil(5000) { model.viewer?.busy == false }
+        ui.runOnIdle { model.choose(12) }
+        ui.waitUntil(5000) { model.storageError }
+        assertNull(model.selected)
+        ui.runOnIdle { model.close(); model.open(code); model.refresh() }
+        ui.waitUntil(5000) { model.viewer?.busy == false }
+        assertNull(model.selected)
+        assertNull(model.bookmarks.single().selected)
+        assertNull(store.list().single().selected)
+        store.remove(code)
+        root.delete()
+    }
+
+    @Test fun publisherDocumentsRenderSwissAndRoundRobinWithoutRepublishing() {
+        val standings = listOf(31L, 12L, 19L).mapIndexed { i, id ->
+            PlayerStanding(1, id, 1f, 0.25f, i + 1, "Player $i", "", 1400 + i * 100)
+        }
+        fun published(type: TournamentType, games: List<Pairing>): PublishedEvent {
+            val tournament = Tournament(id = 1, name = "Club", type = type, totalRounds = 3,
+                currentRound = games.maxOf { it.roundNumber }, status = TournamentStatus.IN_PROGRESS,
+                tiebreakConfig = "SONNEBORN_BERGER")
+            val fields = WebPublisher().buildFirestoreDocument(tournament, standings, games)
+                .getJSONObject("fields")
+            return (response(200, fields) as ReadResult.Loaded).event
+        }
+        val swiss = SwissPairingEngine().generatePairings(1, 1, standings, emptyList())
+        val board = swiss.single { it.blackPlayerId != null }
+        val bye = swiss.single { it.result == PairingResult.BYE }
+        val first = board.copy(result = PairingResult.FORFEIT_WHITE)
+        val repeat = board.copy(roundNumber = 2, result = PairingResult.FORFEIT_BLACK)
+        val original = published(TournamentType.SWISS, listOf(bye, first, repeat))
+        val corrected = published(TournamentType.SWISS, listOf(bye, first, repeat.copy(result = PairingResult.DRAW)))
+        val white = original.ranks.getValue(board.whitePlayerId) - 1
+        val black = original.ranks.getValue(requireNotNull(board.blackPlayerId)) - 1
+        assertEquals("1 0", original.cell(white, black))
+        assertEquals("0 1", original.cell(black, white))
+        assertEquals("1 ½", corrected.cell(white, black))
+        assertEquals("0 ½", corrected.cell(black, white))
+        val robin = RoundRobinEngine()
+        val schedule = (1..3).flatMap { robin.generatePairings(1, it, standings, emptyList()) }
+        val rr = published(TournamentType.ROUND_ROBIN, schedule)
+        assertEquals(3, rr.rounds.size)
+        assertEquals(3, rr.games.count { it.result == Result.BYE })
+        assertEquals(3, rr.games.count { it.result == Result.PENDING })
+        val shown = mutableStateOf(original)
+        ui.runOnUiThread {
+            ui.activity.setContent { ChessTournamentTheme { EventContent(shown.value, null, {}, false) } }
+        }
+        waitFor("Swiss")
+        ui.onNodeWithText("Rounds").performClick()
+        waitFor("F 1–0")
+        waitFor("F 0–1")
+        waitFor("BYE")
+        ui.onNodeWithText("Cross-table").performClick()
+        waitFor("1\n0")
+        ui.runOnIdle { shown.value = corrected }
+        waitFor("1\n½")
+        ui.runOnIdle { shown.value = rr }
+        waitFor("Round Robin")
+        ui.onNodeWithText("Rounds").performClick()
+        waitFor("Pending")
+        waitFor("BYE")
     }
 
     @Test fun manifestResolvesOnlyHttpsTournamentPathsOnOurHost() {
@@ -238,7 +358,7 @@ class FollowingTest {
         val snapshot = event()
         val result = AtomicReference<ReadResult>(ReadResult.Loaded(snapshot))
         val model = ui.runOnIdle {
-            FollowingModel(app, SavedStateHandle(), store) { result.get() }
+            FollowingModel(app, SavedStateHandle(), FollowingLibrary(store)) { result.get() }
                 .apply { open(code); refresh() }
         }
         ui.waitUntil(5000) { model.viewer?.busy == false }
@@ -315,7 +435,7 @@ class FollowingTest {
         val code = "Test2345"
         val snapshot = event()
         val result = AtomicReference<ReadResult>(ReadResult.Loaded(snapshot))
-        val model = FollowingModel(app, SavedStateHandle(), store) { result.get() }
+        val model = FollowingModel(app, SavedStateHandle(), FollowingLibrary(store)) { result.get() }
         ui.runOnUiThread {
             model.open(code)
             ui.activity.setContent {

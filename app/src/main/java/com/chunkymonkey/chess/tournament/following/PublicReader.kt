@@ -1,10 +1,10 @@
 package com.chunkymonkey.chess.tournament.following
 
 import com.chunkymonkey.chess.tournament.web.FirebaseConfig
-import org.json.JSONArray
-import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
+import org.json.JSONArray
+import org.json.JSONObject
 
 internal sealed interface ReadResult {
     data class Loaded(val event: PublishedEvent) : ReadResult

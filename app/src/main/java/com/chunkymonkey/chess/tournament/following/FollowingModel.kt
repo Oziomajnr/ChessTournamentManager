@@ -2,20 +2,21 @@ package com.chunkymonkey.chess.tournament.following
 
 import android.app.Application
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.util.AtomicFile
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
+import com.chunkymonkey.chess.tournament.ChessTournamentApp
 import java.io.DataInputStream
 import java.io.DataOutputStream
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -36,6 +37,8 @@ internal open class FollowingStore(private val directory: File) {
         require(TournamentLinks.fromInput(code) == code)
         return AtomicFile(directory.resolve(code))
     }
+
+    fun contains(code: String) = file(code).baseFile.exists()
 
     fun list(): List<Bookmark> = directory.listFiles().orEmpty().mapNotNull { path ->
         runCatching {
@@ -75,31 +78,123 @@ internal open class FollowingStore(private val directory: File) {
     }
 }
 
-internal class FollowingModel(
-    app: Application,
-    private val saved: SavedStateHandle,
-    private val store: FollowingStore,
-    private val read: (String) -> ReadResult
-) : AndroidViewModel(app) {
-    constructor(app: Application, saved: SavedStateHandle) : this(
-        app, saved, FollowingStore(app.noBackupFilesDir.resolve("following")), PublicReader::fetch
-    )
-
-    // Writes outlive a finishing activity. The next model queues its initial read
-    // behind any pending write, including a follow immediately followed by exit.
+// One application-owned library for all activities. Only the screen, in-flight read
+// and transient spectator choice belong to the individual viewer.
+internal class FollowingLibrary(private val store: FollowingStore) {
     private companion object {
         val writes = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
         val disk = Mutex()
     }
 
-    private var refreshJob: Job? = null
     var bookmarks by mutableStateOf(emptyList<Bookmark>())
         private set
-    var viewer by mutableStateOf<Viewer?>(null)
-        private set
-    var selected by mutableStateOf<Long?>(null)
-        private set
     var storageError by mutableStateOf(false)
+        private set
+
+    init {
+        writes.launch {
+            disk.withLock { bookmarks = withContext(Dispatchers.IO) { store.list() } }
+        }
+    }
+
+    fun find(code: String) = bookmarks.find { it.code == code }
+
+    suspend fun cached(code: String): PublishedEvent? = disk.withLock {
+        if (find(code) == null) null else withContext(Dispatchers.IO) { store.read(code) }
+    }
+
+    // A late response in a second task must not undo a newer refresh or follow.
+    private var serial = 0L
+    private val applied = mutableMapOf<String, Long>()
+    fun nextRequest() = ++serial
+
+    fun refresh(code: String, request: Long, event: PublishedEvent?) {
+        val current = find(code) ?: return
+        if (request < (applied[code] ?: 0L)) return
+        applied[code] = request
+        val item = current.copy(
+            name = event?.name ?: current.name,
+            selected = current.selected?.takeIf { event == null || event.player(it) != null }
+        )
+        update(item) { store.save(item, event) }
+    }
+
+    fun follow(code: String, event: PublishedEvent, selected: Long?) {
+        if (find(code) != null) return
+        applied[code] = nextRequest()
+        val item = Bookmark(code, event.name, selected)
+        update(item) { store.save(item, event) }
+    }
+
+    fun choose(code: String, id: Long?, event: PublishedEvent) {
+        val current = find(code) ?: return
+        val item = current.copy(selected = id)
+        update(item) {
+            // A choice in a stale viewer should not overwrite a newer publication.
+            val latest = if (store.contains(code)) store.read(code) else event
+            store.save(item, latest)
+        }
+    }
+
+    fun unfollow(code: String) {
+        applied.remove(code)
+        bookmarks = bookmarks.filterNot { it.code == code }
+        persist(code) { store.remove(code) }
+    }
+
+    private fun update(item: Bookmark, change: () -> Unit) {
+        bookmarks = (bookmarks.filterNot { it.code == item.code } + item).sortedBy { it.name }
+        persist(item.code, change)
+    }
+
+    private val pending = mutableMapOf<String, Any>()
+    private val failed = mutableSetOf<String>()
+
+    private fun persist(code: String, change: () -> Unit) {
+        val token = Any()
+        pending[code] = token
+        writes.launch {
+            disk.withLock {
+                val success = withContext(Dispatchers.IO) { runCatching(change).isSuccess }
+                if (success) {
+                    failed.remove(code)
+                } else {
+                    val original = withContext(Dispatchers.IO) { store.list().find { it.code == code } }
+                    // Roll back only this bookmark, and only if no newer edit supersedes it.
+                    if (pending[code] === token) {
+                        bookmarks = (bookmarks.filterNot { it.code == code } + listOfNotNull(original))
+                            .sortedBy { it.name }
+                        failed.add(code)
+                    }
+                }
+                if (pending[code] === token) pending.remove(code)
+                storageError = failed.isNotEmpty()
+            }
+        }
+    }
+}
+
+internal class FollowingModel(
+    app: Application,
+    private val saved: SavedStateHandle,
+    private val library: FollowingLibrary,
+    private val read: (String) -> ReadResult
+) : AndroidViewModel(app) {
+    constructor(app: Application, saved: SavedStateHandle) : this(
+        app, saved, (app as ChessTournamentApp).followingLibrary, PublicReader::fetch
+    )
+
+    val bookmarks get() = library.bookmarks
+    val storageError get() = library.storageError
+    private var guest by mutableStateOf<Long?>(null)
+    val selected: Long?
+        get() {
+            val item = viewer?.let { library.find(it.code) }
+            return if (item == null) guest else item.selected
+        }
+
+    private var refreshJob: Job? = null
+    var viewer by mutableStateOf<Viewer?>(null)
         private set
     var tab by mutableIntStateOf(saved.get<Int>("tab") ?: 0)
         private set
@@ -109,9 +204,6 @@ internal class FollowingModel(
         private set
 
     init {
-        viewModelScope.launch {
-            disk.withLock { bookmarks = withContext(Dispatchers.IO) { store.list() } }
-        }
         saved.get<String>("event")?.let { open(it) }
     }
 
@@ -151,7 +243,6 @@ internal class FollowingModel(
         if (!overOrganizer) selectTab(2) else invalid = false
         request++
         saved["event"] = code
-        selected = saved["player-$code"]
         viewer = Viewer(code)
     }
 
@@ -159,7 +250,7 @@ internal class FollowingModel(
         refreshJob?.cancel()
         saved.remove<String>("event")
         viewer = null
-        selected = null
+        guest = null
     }
 
     fun refresh() {
@@ -167,33 +258,24 @@ internal class FollowingModel(
         val code = initial.code
         refreshJob?.cancel()
         viewer = initial.copy(busy = true, error = null)
+        val ticket = library.nextRequest()
         refreshJob = viewModelScope.launch {
             if (initial.event == null) {
-                disk.withLock {
-                    val follow = bookmarks.find { it.code == code }
-                    selected = follow?.selected ?: selected
-                    if (follow != null) {
-                        val cached = withContext(Dispatchers.IO) { store.read(code) }
-                        viewer = Viewer(code, cached, cached = cached != null)
-                    }
-                }
+                val cached = library.cached(code)
+                viewer = Viewer(code, cached, cached = cached != null)
             }
             val result = withContext(Dispatchers.IO) {
                 try { read(code) } catch (_: Exception) { ReadResult.Unavailable }
             }
             val old = viewer?.event
-            val following = bookmarks.find { it.code == code }
             viewer = when (result) {
                 is ReadResult.Loaded -> {
-                    if (result.event.player(selected) == null) {
-                        selected = null
-                        saved.remove<Long>("player-$code")
-                    }
-                    if (following != null) save(code, result.event)
+                    if (result.event.player(guest) == null) guest = null
+                    library.refresh(code, ticket, result.event)
                     Viewer(code, result.event, busy = false)
                 }
                 ReadResult.Missing -> {
-                    if (following != null) persist(code) { store.save(following, null) }
+                    library.refresh(code, ticket, null)
                     Viewer(code, busy = false, error = "Tournament not found. Check the link or code.")
                 }
                 ReadResult.Invalid -> Viewer(code, old, false, old != null, "Invalid published tournament.")
@@ -204,52 +286,20 @@ internal class FollowingModel(
 
     fun choose(id: Long?) {
         val current = viewer ?: return
-        selected = id
-        saved["player-${current.code}"] = id
-        if (bookmarks.any { it.code == current.code }) current.event?.let { save(current.code, it) }
+        val event = current.event ?: return
+        if (library.find(current.code) == null) guest = id
+        else library.choose(current.code, id, event)
     }
 
     fun follow() {
         val current = viewer ?: return
-        current.event?.let { save(current.code, it) }
+        val event = current.event ?: return
+        library.follow(current.code, event, guest)
+        guest = null
     }
 
     fun unfollow(code: String) {
-        bookmarks = bookmarks.filterNot { it.code == code }
-        saved.remove<Long>("player-$code")
-        if (viewer?.code == code) selected = null
-        persist(code) { store.remove(code) }
-    }
-
-    private fun save(code: String, event: PublishedEvent) {
-        val item = Bookmark(code, event.name, selected)
-        bookmarks = (bookmarks.filterNot { it.code == code } + item).sortedBy { it.name }
-        persist(code) { store.save(item, event) }
-    }
-
-    private val pending = mutableMapOf<String, Any>()
-    private val failed = mutableSetOf<String>()
-
-    private fun persist(code: String, change: () -> Unit) {
-        val token = Any()
-        pending[code] = token
-        writes.launch {
-            disk.withLock {
-                val success = withContext(Dispatchers.IO) { runCatching(change).isSuccess }
-                if (success) {
-                    failed.remove(code)
-                } else {
-                    val original = withContext(Dispatchers.IO) { store.list().find { it.code == code } }
-                    // Roll back only this bookmark, and only if no newer edit supersedes it.
-                    if (pending[code] === token) {
-                        bookmarks = (bookmarks.filterNot { it.code == code } + listOfNotNull(original))
-                            .sortedBy { it.name }
-                        failed.add(code)
-                    }
-                }
-                if (pending[code] === token) pending.remove(code)
-                storageError = failed.isNotEmpty()
-            }
-        }
+        if (viewer?.code == code) guest = null
+        library.unfollow(code)
     }
 }
