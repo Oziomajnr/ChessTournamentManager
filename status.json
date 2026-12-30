@@ -182,10 +182,15 @@
       "title": "Follow published tournaments in a read-only Android player view",
       "url": "https://github.com/Oziomajnr/ChessTournamentManager/issues/20",
       "state": "open",
-      "stage": "Local review requested",
-      "detail": "Complete the independent review for the submitted commit.",
-      "step": "review",
-      "links": []
+      "stage": "Opening pull request",
+      "detail": "The main-branch GitHub App job processes the submitted commit.",
+      "step": "pull",
+      "links": [
+        {
+          "label": "Commit 6c32652",
+          "url": "https://github.com/Oziomajnr/ChessTournamentManager/commit/6c3265293ad32a3dbcb134e0053c62f4acba914e"
+        }
+      ]
     },
     {
       "number": 21,
