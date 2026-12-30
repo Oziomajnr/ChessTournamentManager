@@ -10,7 +10,7 @@ flowchart LR
         direction TB
         backlog["Backlog<br/>#6 #13 #17 #18"]:::occupied
         ready["Ready for pickup"]
-        plan["Planning"]
+        plan["Planning<br/>Planning locally<br/>#20"]:::occupied
         code["Implementation"]
         review["Code review"]
         backlog --> ready --> plan --> code --> review
@@ -47,6 +47,7 @@ flowchart LR
 | [#14 Fix Android app events missing from Google Analytics](https://github.com/Oziomajnr/ChessTournamentManager/issues/14) | Awaiting post-upload evidence | Waiting for post-upload check 2: On that same Play-installed candidate, disable Analytics debug mode, relaunch, and repeat with two fresh players. Verify fresh player\_added and tournament\_created events for the Android stream 14165573445 in GA4 property 527478838 using Realtime or the processed Events report. Record version code, bundle SHA-256, UTC window, report and event names. Keep the check pending while reporting processes. | [PR #16](https://github.com/Oziomajnr/ChessTournamentManager/pull/16) · [Commit 50b061c](https://github.com/Oziomajnr/ChessTournamentManager/commit/50b061c8d24c6335af20c02b6a702c3a914e8d38) |
 | [#17 Request an in-app review after three app sessions](https://github.com/Oziomajnr/ChessTournamentManager/issues/17) | Backlog | A maintainer can label this issue agent-ready. | — |
 | [#18 Preserve published standings order and cross-table numbers in the web viewer](https://github.com/Oziomajnr/ChessTournamentManager/issues/18) | Backlog | A maintainer can label this issue agent-ready. | — |
+| [#20 Follow published tournaments in a read-only Android player view](https://github.com/Oziomajnr/ChessTournamentManager/issues/20) | Planning locally | Oziomajnr records acceptance criteria and checks. | — |
 
 ## Closed issues
 

@@ -176,6 +176,16 @@
       "detail": "A maintainer can label this issue agent-ready.",
       "step": "backlog",
       "links": []
+    },
+    {
+      "number": 20,
+      "title": "Follow published tournaments in a read-only Android player view",
+      "url": "https://github.com/Oziomajnr/ChessTournamentManager/issues/20",
+      "state": "open",
+      "stage": "Planning locally",
+      "detail": "Oziomajnr records acceptance criteria and checks.",
+      "step": "plan",
+      "links": []
     }
   ]
 }
