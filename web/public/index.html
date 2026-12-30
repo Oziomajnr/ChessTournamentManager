@@ -157,11 +157,8 @@ function parseTBConfig(cfg) {
 }
 
 function render(data) {
-  const players = (data.players || []).sort((a, b) => {
-    if (b.score !== a.score) return b.score - a.score;
-    if (b.tiebreak !== a.tiebreak) return b.tiebreak - a.tiebreak;
-    return (b.rating || 0) - (a.rating || 0);
-  });
+  // The app publishes players in rank order, including all tie-break decisions.
+  const players = data.players || [];
   const pairings = data.pairings || [];
   const nameMap = {};
   players.forEach(p => { nameMap[p.id] = p.name; });
