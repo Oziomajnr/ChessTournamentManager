@@ -1,8 +1,10 @@
 {
   "hosting": {
     "public": "public",
+    "appAssociation": "NONE",
     "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
     "rewrites": [
+      { "source": "/.well-known/assetlinks.json", "destination": "/assetlinks.json" },
       { "source": "/t/**", "destination": "/index.html" },
       { "source": "/privacy", "destination": "/privacy.html" }
     ]
