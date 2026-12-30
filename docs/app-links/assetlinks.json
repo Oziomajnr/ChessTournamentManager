@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.chunkymonkey.chess.tournament",
+      "sha256_cert_fingerprints": [
+        "45:2B:4B:11:69:7A:14:DD:66:D7:8B:FF:7A:4F:EC:53:6B:E1:37:2D:9C:47:DE:99:43:54:E0:32:17:BB:E5:B0"
+      ]
+    }
+  }
+]

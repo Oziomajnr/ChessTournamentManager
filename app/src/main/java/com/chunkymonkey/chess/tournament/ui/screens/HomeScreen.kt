@@ -22,10 +22,13 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.outlined.BookmarkBorder
+import com.chunkymonkey.chess.tournament.following.FollowingModel
+import com.chunkymonkey.chess.tournament.following.FollowingScreen
+import com.chunkymonkey.chess.tournament.following.PlayerScreen
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -42,19 +45,25 @@ private data class BottomNavItem(
 
 private val bottomNavItems = listOf(
     BottomNavItem("Players", Icons.Filled.People, Icons.Outlined.People),
-    BottomNavItem("Tournaments", Icons.Filled.EmojiEvents, Icons.Outlined.EmojiEvents)
+    BottomNavItem("Tournaments", Icons.Filled.EmojiEvents, Icons.Outlined.EmojiEvents),
+    BottomNavItem("Following", Icons.Filled.Bookmark, Icons.Outlined.BookmarkBorder)
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreen(
+internal fun HomeScreen(
+    following: FollowingModel,
     playerViewModel: PlayerViewModel,
     tournamentViewModel: TournamentViewModel,
     onCreateTournament: () -> Unit,
     onTournamentClick: (Long) -> Unit,
     onBackupClick: () -> Unit = {}
 ) {
-    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+    val selectedTab = following.tab
+    following.viewer?.let {
+        PlayerScreen(following, it)
+        return
+    }
     var showAddPlayerDialog by remember { mutableStateOf(false) }
     var editingPlayer by remember { mutableStateOf<Player?>(null) }
 
@@ -68,7 +77,7 @@ fun HomeScreen(
                     )
                 },
                 actions = {
-                    IconButton(onClick = onBackupClick) {
+                    if (selectedTab != 2) IconButton(onClick = onBackupClick) {
                         Icon(
                             Icons.Outlined.SaveAlt,
                             contentDescription = "Backup & Restore",
@@ -87,7 +96,7 @@ fun HomeScreen(
                 bottomNavItems.forEachIndexed { index, item ->
                     NavigationBarItem(
                         selected = selectedTab == index,
-                        onClick = { selectedTab = index },
+                        onClick = { following.selectTab(index) },
                         icon = {
                             Icon(
                                 imageVector = if (selectedTab == index) item.selectedIcon else item.unselectedIcon,
@@ -100,7 +109,7 @@ fun HomeScreen(
             }
         },
         floatingActionButton = {
-            FloatingActionButton(
+            if (selectedTab != 2) FloatingActionButton(
                 onClick = {
                     when (selectedTab) {
                         0 -> {
@@ -124,6 +133,7 @@ fun HomeScreen(
     ) { padding ->
         Box(modifier = Modifier.padding(padding)) {
             when (selectedTab) {
+                2 -> FollowingScreen(following)
                 0 -> PlayerListContent(
                     playerViewModel = playerViewModel,
                     showDialog = showAddPlayerDialog,
