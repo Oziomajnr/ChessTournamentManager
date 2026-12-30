@@ -12,7 +12,7 @@ flowchart LR
         ready["Ready for pickup"]
         plan["Planning"]
         code["Implementation"]
-        review["Code review<br/>Local review requested<br/>#20"]:::occupied
+        review["Code review"]
         backlog --> ready --> plan --> code --> review
     end
     subgraph integration["GitHub checks"]
@@ -34,6 +34,10 @@ flowchart LR
         published["Published at 100%<br/>#7"]:::occupied
         build --> internal --> reports --> device --> approval --> rollout --> published
     end
+    subgraph exceptions["Other states"]
+        direction TB
+        attention["Needs attention<br/>#20"]:::occupied
+    end
     development --> integration --> distribution
     classDef occupied fill:#165b51,color:#ffffff,stroke:#38bba0,stroke-width:3px
 ```
@@ -47,7 +51,7 @@ flowchart LR
 | [#14 Fix Android app events missing from Google Analytics](https://github.com/Oziomajnr/ChessTournamentManager/issues/14) | Awaiting post-upload evidence | Waiting for post-upload check 2: On that same Play-installed candidate, disable Analytics debug mode, relaunch, and repeat with two fresh players. Verify fresh player\_added and tournament\_created events for the Android stream 14165573445 in GA4 property 527478838 using Realtime or the processed Events report. Record version code, bundle SHA-256, UTC window, report and event names. Keep the check pending while reporting processes. | [PR #16](https://github.com/Oziomajnr/ChessTournamentManager/pull/16) · [Commit 50b061c](https://github.com/Oziomajnr/ChessTournamentManager/commit/50b061c8d24c6335af20c02b6a702c3a914e8d38) |
 | [#17 Request an in-app review after three app sessions](https://github.com/Oziomajnr/ChessTournamentManager/issues/17) | Backlog | A maintainer can label this issue agent-ready. | — |
 | [#18 Preserve published standings order and cross-table numbers in the web viewer](https://github.com/Oziomajnr/ChessTournamentManager/issues/18) | Backlog | A maintainer can label this issue agent-ready. | — |
-| [#20 Follow published tournaments in a read-only Android player view](https://github.com/Oziomajnr/ChessTournamentManager/issues/20) | Local review requested | Complete the independent review for the submitted commit. | [PR #22](https://github.com/Oziomajnr/ChessTournamentManager/pull/22) · [CI](https://github.com/Oziomajnr/ChessTournamentManager/actions/runs/52662743866) · [Commit 9b3b799](https://github.com/Oziomajnr/ChessTournamentManager/commit/9b3b7992ab967da4acfb98a9266b030952ec4e94) |
+| [#20 Follow published tournaments in a read-only Android player view](https://github.com/Oziomajnr/ChessTournamentManager/issues/20) | Needs attention | The change still fails CI or independent review after two repairs. https://github.com/Oziomajnr/ChessTournamentManager/pull/22 | [PR #22](https://github.com/Oziomajnr/ChessTournamentManager/pull/22) · [CI](https://github.com/Oziomajnr/ChessTournamentManager/actions/runs/52663284711) · [Commit eed6f8f](https://github.com/Oziomajnr/ChessTournamentManager/commit/eed6f8ffcb972877cf4d0bf0f0c754ccafa3f1bf) |
 | [#21 Associate Firebase Hosting with the Play-signed Android tournament viewer](https://github.com/Oziomajnr/ChessTournamentManager/issues/21) | Backlog | A maintainer can label this issue agent-ready. | — |
 
 ## Closed issues
