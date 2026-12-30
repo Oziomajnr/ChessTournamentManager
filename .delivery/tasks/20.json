@@ -6,8 +6,7 @@
   "local": {
     "actor": "Oziomajnr",
     "client": "a5f8e7c3da704061943fe560ae2da71d",
-    "submitted": "6c3265293ad32a3dbcb134e0053c62f4acba914e",
-    "reviewing": "9b3b7992ab967da4acfb98a9266b030952ec4e94"
+    "submitted": "6c3265293ad32a3dbcb134e0053c62f4acba914e"
   },
   "plan": {
     "acceptance": [
@@ -21,13 +20,13 @@
     "post_upload_checks": []
   },
   "review": {
-    "sha": "6c3265293ad32a3dbcb134e0053c62f4acba914e",
+    "sha": "9b3b7992ab967da4acfb98a9266b030952ec4e94",
     "passed": false,
     "findings": [
-      "High \u2014 MainActivity.kt: Opening a valid warm link calls popBackStack(Routes.HOME, false), discarding the active organizer editing destination and potentially losing an unsaved tournament draft. Preserve the organizer navigation state while displaying the viewer and add a regression test that resumes an existing draft after following a valid link.",
-      "High \u2014 PublicReader.kt: decode() accepts incomplete player records and silently converts missing scores and tie-break values to zero. It also accepts blank player names and unchecked round and board numbers. A malformed refresh can therefore overwrite a valid cached snapshot with misleading results. Validate required display fields and numeric ranges before returning Loaded, and test that malformed records preserve the last good copy.",
-      "Medium \u2014 FollowingModel.kt: persist() reloads bookmarks from disk after a failed write, potentially overwriting newer optimistic changes whose writes are still queued. A subsequent successful write clears storageError without restoring those bookmarks in memory. Serialize state reconciliation with writes or track pending mutations, and test a failed save followed immediately by a successful follow or unfollow.",
-      "Medium \u2014 FollowingTest.kt: Both link-routing tests explicitly target MainActivity, bypassing Android intent-filter resolution. Add manifest-resolution tests for the configured HTTPS tournament path and negative cases covering foreign hosts, HTTP and privacy paths. This can be checked before merge independently of Play signing and Hosting verification."
+      "High \u2014 FollowingModel.kt: The global disk mutex serializes writes, but each activity maintains an independent bookmark list. With singleTop, another activity instance can open in a different task. An older instance can subsequently refresh and recreate an unfollowed event or overwrite a newer player selection. Share bookmark state across instances or reconcile against the current persisted bookmark under the mutex before refresh writes. Add a two-model regression test.",
+      "Medium \u2014 FollowingModel.kt: A failed save rolls back bookmarks but leaves selected and SavedStateHandle unchanged. In particular, when the persisted selection is null, refresh uses follow?.selected ?: selected and resurrects the failed selection. Restore both selection states when rolling back the latest operation, and test a failed selection change followed by reopening.",
+      "Medium \u2014 PlayerScreen.kt: FollowingScreen stores unrestricted link-entry text with rememberSaveable. Pasting a malformed URL containing credentials or private query parameters retains that input in Android saved state even though validation rejects it. Keep raw input transient and save only a validated code. Add a recreation test covering rejected sensitive input.",
+      "Medium \u2014 FollowingTest.kt: The round-robin fixture only changes the tournament type on the Swiss fixture, and the repeat-meeting and forfeit tests construct PublishedEvent directly. These tests cannot detect incompatibility between PublicReader's strict validation and actual organizer-published documents. Add publisher-derived Swiss and round-robin fixtures covering existing snapshot formats, repeated meetings, both forfeits, byes and corrections through decoding and rendering."
     ]
   },
   "repairs": 1
