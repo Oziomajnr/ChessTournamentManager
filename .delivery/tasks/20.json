@@ -6,8 +6,7 @@
   "local": {
     "actor": "Oziomajnr",
     "client": "a5f8e7c3da704061943fe560ae2da71d",
-    "submitted": "9b3b7992ab967da4acfb98a9266b030952ec4e94",
-    "reviewing": "eed6f8ffcb972877cf4d0bf0f0c754ccafa3f1bf"
+    "submitted": "9b3b7992ab967da4acfb98a9266b030952ec4e94"
   },
   "plan": {
     "acceptance": [
@@ -21,13 +20,12 @@
     "post_upload_checks": []
   },
   "review": {
-    "sha": "9b3b7992ab967da4acfb98a9266b030952ec4e94",
+    "sha": "eed6f8ffcb972877cf4d0bf0f0c754ccafa3f1bf",
     "passed": false,
     "findings": [
-      "High \u2014 FollowingModel.kt: The global disk mutex serializes writes, but each activity maintains an independent bookmark list. With singleTop, another activity instance can open in a different task. An older instance can subsequently refresh and recreate an unfollowed event or overwrite a newer player selection. Share bookmark state across instances or reconcile against the current persisted bookmark under the mutex before refresh writes. Add a two-model regression test.",
-      "Medium \u2014 FollowingModel.kt: A failed save rolls back bookmarks but leaves selected and SavedStateHandle unchanged. In particular, when the persisted selection is null, refresh uses follow?.selected ?: selected and resurrects the failed selection. Restore both selection states when rolling back the latest operation, and test a failed selection change followed by reopening.",
-      "Medium \u2014 PlayerScreen.kt: FollowingScreen stores unrestricted link-entry text with rememberSaveable. Pasting a malformed URL containing credentials or private query parameters retains that input in Android saved state even though validation rejects it. Keep raw input transient and save only a validated code. Add a recreation test covering rejected sensitive input.",
-      "Medium \u2014 FollowingTest.kt: The round-robin fixture only changes the tournament type on the Swiss fixture, and the repeat-meeting and forfeit tests construct PublishedEvent directly. These tests cannot detect incompatibility between PublicReader's strict validation and actual organizer-published documents. Add publisher-derived Swiss and round-robin fixtures covering existing snapshot formats, repeated meetings, both forfeits, byes and corrections through decoding and rendering."
+      "High \u2014 FollowingModel.kt, FollowingLibrary.follow/refresh: Following during an in-flight refresh assigns a newer request number to the old snapshot. When the refresh completes, the library discards its result even though the viewer displays it. This can leave corrected results stale on disk or resurrect a missing tournament on offline reopen. Reconcile the pending refresh with the follow operation and test both successful corrections and 404 responses while following.",
+      "Medium \u2014 FollowingModel.kt, FollowingModel.refresh: The request-order guard protects persistence only. A delayed response in another viewer still replaces that viewer\u2019s visible event unconditionally, even after a newer refresh has corrected or removed the tournament. Propagate the accepted snapshot or missing state across viewers and add an out-of-order completion test using two models and controlled responses.",
+      "Medium \u2014 PublicReader.kt, decode: The decoder accepts arbitrary nonblank tie-break configuration tokens through tieBreakHeaders and persists them as display headers. A malformed publication can therefore replace a valid cached tournament with misleading headers or excessively long text. Validate configured tie-break identifiers against the supported publisher values and test malformed configurations while preserving the last good copy."
     ]
   },
   "repairs": 2,
