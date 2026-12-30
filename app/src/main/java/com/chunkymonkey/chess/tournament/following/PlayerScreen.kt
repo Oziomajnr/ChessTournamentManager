@@ -23,10 +23,33 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import kotlinx.coroutines.launch
 import java.text.DateFormat
 import java.util.Date
+
+@Composable
+internal fun LinkedTournament(model: FollowingModel) {
+    Dialog(
+        onDismissRequest = { if (model.viewer == null) model.returnToOrganizer() else model.close() },
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
+    ) {
+        Surface(Modifier.fillMaxSize()) {
+            val view = model.viewer
+            if (view != null) PlayerScreen(model, view) else {
+                Column(Modifier.safeDrawingPadding()) {
+                    TextButton(onClick = model::returnToOrganizer) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, null)
+                        Text("Return to organizer")
+                    }
+                    FollowingScreen(model)
+                }
+            }
+        }
+    }
+}
 
 @Composable
 internal fun FollowingScreen(model: FollowingModel) {
@@ -41,7 +64,7 @@ internal fun FollowingScreen(model: FollowingModel) {
         }
         item {
             OutlinedTextField(
-                value = input, onValueChange = { input = it; model.selectTab(2) },
+                value = input, onValueChange = { input = it; model.clearInvalid() },
                 label = { Text("Tournament link or code") }, singleLine = true,
                 modifier = Modifier.fillMaxWidth(), isError = model.invalid,
                 supportingText = { Text(if (model.invalid) "Enter a valid tournament link or 8-character code."

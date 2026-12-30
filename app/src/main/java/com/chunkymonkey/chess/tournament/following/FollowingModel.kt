@@ -31,7 +31,7 @@ internal data class Viewer(
 )
 
 // Keep the index and snapshot in one atomic file per follow. Listing reads only the header.
-internal class FollowingStore(private val directory: File) {
+internal open class FollowingStore(private val directory: File) {
     private fun file(code: String): AtomicFile {
         require(TournamentLinks.fromInput(code) == code)
         return AtomicFile(directory.resolve(code))
@@ -53,7 +53,7 @@ internal class FollowingStore(private val directory: File) {
         }
     }.getOrNull()
 
-    fun save(bookmark: Bookmark, event: PublishedEvent?) {
+    open fun save(bookmark: Bookmark, event: PublishedEvent?) {
         val target = file(bookmark.code)
         val stream = target.startWrite()
         try {
@@ -68,7 +68,11 @@ internal class FollowingStore(private val directory: File) {
         }
     }
 
-    fun remove(code: String) = file(code).delete()
+    fun remove(code: String) {
+        val target = file(code)
+        target.delete()
+        check(!target.baseFile.exists())
+    }
 }
 
 internal class FollowingModel(
@@ -99,6 +103,8 @@ internal class FollowingModel(
         private set
     var tab by mutableIntStateOf(saved.get<Int>("tab") ?: 0)
         private set
+    var overOrganizer by mutableStateOf(saved.get<Boolean>("overOrganizer") ?: false)
+        private set
     var invalid by mutableStateOf(false)
         private set
 
@@ -109,6 +115,8 @@ internal class FollowingModel(
         saved.get<String>("event")?.let { open(it) }
     }
 
+    fun clearInvalid() { invalid = false }
+
     fun selectTab(index: Int) {
         tab = index
         saved["tab"] = index
@@ -118,6 +126,20 @@ internal class FollowingModel(
     var request by mutableIntStateOf(0)
         private set
 
+    fun openLink(code: String) {
+        // Keep the organizer destination, including unsaved Compose state, mounted.
+        overOrganizer = tab != 2
+        saved["overOrganizer"] = overOrganizer
+        open(code)
+    }
+
+    fun returnToOrganizer() {
+        close()
+        overOrganizer = false
+        saved["overOrganizer"] = false
+        invalid = false
+    }
+
     fun openInput(text: String) {
         val code = TournamentLinks.fromInput(text)
         if (code == null) invalid = true else open(code)
@@ -126,7 +148,7 @@ internal class FollowingModel(
     fun open(code: String) {
         require(TournamentLinks.fromInput(code) == code)
         close()
-        selectTab(2)
+        if (!overOrganizer) selectTab(2) else invalid = false
         request++
         saved["event"] = code
         selected = saved["player-$code"]
@@ -171,7 +193,7 @@ internal class FollowingModel(
                     Viewer(code, result.event, busy = false)
                 }
                 ReadResult.Missing -> {
-                    if (following != null) persist { store.save(following, null) }
+                    if (following != null) persist(code) { store.save(following, null) }
                     Viewer(code, busy = false, error = "Tournament not found. Check the link or code.")
                 }
                 ReadResult.Invalid -> Viewer(code, old, false, old != null, "Invalid published tournament.")
@@ -196,20 +218,37 @@ internal class FollowingModel(
         bookmarks = bookmarks.filterNot { it.code == code }
         saved.remove<Long>("player-$code")
         if (viewer?.code == code) selected = null
-        persist { store.remove(code) }
+        persist(code) { store.remove(code) }
     }
 
     private fun save(code: String, event: PublishedEvent) {
         val item = Bookmark(code, event.name, selected)
         bookmarks = (bookmarks.filterNot { it.code == code } + item).sortedBy { it.name }
-        persist { store.save(item, event) }
+        persist(code) { store.save(item, event) }
     }
 
-    private fun persist(change: () -> Unit) {
+    private val pending = mutableMapOf<String, Any>()
+    private val failed = mutableSetOf<String>()
+
+    private fun persist(code: String, change: () -> Unit) {
+        val token = Any()
+        pending[code] = token
         writes.launch {
             disk.withLock {
-                storageError = withContext(Dispatchers.IO) { runCatching(change).isFailure }
-                if (storageError) bookmarks = withContext(Dispatchers.IO) { store.list() }
+                val success = withContext(Dispatchers.IO) { runCatching(change).isSuccess }
+                if (success) {
+                    failed.remove(code)
+                } else {
+                    val original = withContext(Dispatchers.IO) { store.list().find { it.code == code } }
+                    // Roll back only this bookmark, and only if no newer edit supersedes it.
+                    if (pending[code] === token) {
+                        bookmarks = (bookmarks.filterNot { it.code == code } + listOfNotNull(original))
+                            .sortedBy { it.name }
+                        failed.add(code)
+                    }
+                }
+                if (pending[code] === token) pending.remove(code)
+                storageError = failed.isNotEmpty()
             }
         }
     }

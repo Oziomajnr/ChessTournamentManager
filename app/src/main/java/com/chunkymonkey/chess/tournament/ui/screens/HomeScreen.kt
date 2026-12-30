@@ -60,7 +60,7 @@ internal fun HomeScreen(
     onBackupClick: () -> Unit = {}
 ) {
     val selectedTab = following.tab
-    following.viewer?.let {
+    if (!following.overOrganizer) following.viewer?.let {
         PlayerScreen(following, it)
         return
     }

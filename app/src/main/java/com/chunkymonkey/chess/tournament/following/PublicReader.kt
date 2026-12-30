@@ -50,12 +50,21 @@ internal object PublicReader {
         }
     }
 
-    private fun JSONObject.string(key: String) = optJSONObject(key)?.optString("stringValue").orEmpty()
-    private fun JSONObject.integer(key: String) = getJSONObject(key).getLong("integerValue")
+    private fun JSONObject.string(key: String): String =
+        if (has(key)) getJSONObject(key).get("stringValue") as String else ""
+
+    private fun JSONObject.integer(key: String): Long =
+        getJSONObject(key).get("integerValue").toString().toLong()
+
+    private fun JSONObject.intIn(key: String, range: IntRange): Int =
+        integer(key).also { require(it in range.first.toLong()..range.last.toLong()) }.toInt()
+
     private fun JSONObject.number(key: String): Double {
-        val value = optJSONObject(key) ?: return 0.0
-        return (if (value.has("doubleValue")) value.getDouble("doubleValue")
-            else value.getDouble("integerValue")).also { require(it.isFinite()) }
+        val value = getJSONObject(key)
+        val number = if (value.has("doubleValue")) (value.get("doubleValue") as Number).toDouble()
+            else integer(key).toDouble()
+        require(number.isFinite() && number >= 0)
+        return number
     }
 
     private fun <T> JSONObject.rows(key: String, parse: (JSONObject) -> T): List<T> {
@@ -67,22 +76,40 @@ internal object PublicReader {
     }
 
     fun decode(doc: JSONObject): PublishedEvent {
+        val total = doc.intIn("totalRounds", 1..Int.MAX_VALUE)
+        val round = doc.intIn("currentRound", 0..total)
+        val headers = tieBreakHeaders(doc.string("tiebreakConfig"))
         val players = doc.rows("players") { p ->
+            val status = p.string("status")
+            require(status in setOf("ACTIVE", "WITHDRAWN", "LATE_ENTRY"))
             PublishedPlayer(
-                p.integer("id"), p.string("name"), p.number("rating").toInt(), p.string("fideId"),
-                p.string("status") == "WITHDRAWN", p.number("score"),
-                listOf("tiebreak", "tiebreak2", "tiebreak3", "tiebreak4").map { p.number(it) }
+                p.integer("id").also { require(it > 0) },
+                p.string("name").also { require(it.isNotBlank()) },
+                p.intIn("rating", 0..Int.MAX_VALUE), p.string("fideId"),
+                status == "WITHDRAWN", p.number("score").also { require(it <= round) },
+                List(headers.size) { p.number(if (it == 0) "tiebreak" else "tiebreak${it + 1}") }
             )
         }
         val ids = players.map { it.id }.toSet()
         require(ids.size == players.size)
+        val boards = mutableSetOf<Pair<Int, Int>>()
+        val assignments = mutableSetOf<Pair<Int, Long>>()
         val games = doc.rows("pairings") { g ->
             val result = Result.valueOf(g.string("result"))
             val white = g.integer("whitePlayerId")
-            val black = if (result == Result.BYE) null else g.integer("blackPlayerId")
-            require(white in ids && (black == null || black in ids && black != white))
-            Game(g.integer("roundNumber").toInt(), g.integer("board").toInt(), white, black, result)
+            val black = if (result == Result.BYE) {
+                require(!g.has("blackPlayerId") || g.getJSONObject("blackPlayerId").has("nullValue"))
+                null
+            } else g.integer("blackPlayerId")
+            val number = g.intIn("roundNumber", 1..round)
+            val board = g.intIn("board", 1..players.size)
+            require(boards.add(number to board))
+            require(white in ids && assignments.add(number to white))
+            require(black == null || (black in ids && assignments.add(number to black)))
+            Game(number, board, white, black, result)
         }
+        val status = doc.string("status")
+        require(status in setOf("CREATED", "IN_PROGRESS", "COMPLETED"))
         return PublishedEvent(
             doc.string("name").also { require(it.isNotBlank()) },
             when (doc.string("type")) {
@@ -90,9 +117,9 @@ internal object PublicReader {
                 "ROUND_ROBIN" -> "Round Robin"
                 else -> error("Unknown format")
             },
-            doc.string("timeControl"), doc.integer("currentRound").toInt(), doc.integer("totalRounds").toInt(),
-            doc.string("status").replace('_', ' '), doc.number("updatedAt").toLong(),
-            tieBreakHeaders(doc.string("tiebreakConfig")), players, games
+            doc.string("timeControl"), round, total, status.replace('_', ' '),
+            if (doc.has("updatedAt")) doc.integer("updatedAt").also { require(it > 0) } else 0L,
+            headers, players, games
         )
     }
 }

@@ -1,31 +1,35 @@
 package com.chunkymonkey.chess.tournament.following
 
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.test.platform.app.InstrumentationRegistry
-import kotlinx.coroutines.launch
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.SavedStateHandle
-import java.net.HttpURLConnection
-import java.net.URL
-import kotlinx.coroutines.cancel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import androidx.test.platform.app.InstrumentationRegistry
 import com.chunkymonkey.chess.tournament.ChessTournamentApp
 import com.chunkymonkey.chess.tournament.MainActivity
 import com.chunkymonkey.chess.tournament.ui.theme.ChessTournamentTheme
+import java.io.IOException
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.UUID
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicReference
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Rule
 import org.junit.Test
-import java.util.UUID
-import java.util.concurrent.atomic.AtomicReference
 
 class FollowingTest {
     @get:Rule val ui = createAndroidComposeRule<MainActivity>()
@@ -46,12 +50,12 @@ class FollowingTest {
           "updatedAt":{"integerValue":"1700000000000"},
           "players":{"arrayValue":{"values":[
             {"mapValue":{"fields":{"id":{"integerValue":"31"},"name":{"stringValue":"Alex"},
-              "rating":{"integerValue":"1400"},"score":{"doubleValue":0.5},"tiebreak":{"doubleValue":1.0},
+              "status":{"stringValue":"ACTIVE"},"rating":{"integerValue":"1400"},"score":{"doubleValue":0.5},"tiebreak":{"doubleValue":1.0},
               "private":{"stringValue":"never-cache-this"}}}},
             {"mapValue":{"fields":{"id":{"integerValue":"12"},"name":{"stringValue":"Alex"},
-              "rating":{"integerValue":"2000"},"fideId":{"stringValue":"1234"},"score":{"doubleValue":0.5}}}},
+              "status":{"stringValue":"ACTIVE"},"rating":{"integerValue":"2000"},"fideId":{"stringValue":"1234"},"score":{"doubleValue":0.5}}}},
             {"mapValue":{"fields":{"id":{"integerValue":"19"},"name":{"stringValue":"Jo"},
-              "status":{"stringValue":"WITHDRAWN"}}}}
+              "status":{"stringValue":"WITHDRAWN"},"rating":{"integerValue":"0"},"score":{"doubleValue":1.0}}}}
           ]}},
           "pairings":{"arrayValue":{"values":[
             {"mapValue":{"fields":{"roundNumber":{"integerValue":"1"},"board":{"integerValue":"2"},
@@ -60,7 +64,15 @@ class FollowingTest {
               "whitePlayerId":{"integerValue":"31"},"blackPlayerId":{"integerValue":"12"},"result":{"stringValue":"DRAW"}}}}
           ]}}
         }
-    """)
+    """).apply {
+        val players = getJSONObject("players").getJSONObject("arrayValue").getJSONArray("values")
+        for (i in 0 until players.length()) {
+            val player = players.getJSONObject(i).getJSONObject("mapValue").getJSONObject("fields")
+            for (field in listOf("tiebreak", "tiebreak2", "tiebreak3", "tiebreak4")) {
+                if (!player.has(field)) player.put(field, JSONObject().put("doubleValue", 0.0))
+            }
+        }
+    }
 
     private fun waitFor(text: String) {
         ui.waitUntil(8000) { ui.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty() }
@@ -122,6 +134,23 @@ class FollowingTest {
         ui.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
         waitFor("Invalid published")
         waitFor("Saved copy")
+        fun broken(key: String, edit: JSONObject.() -> Unit): JSONObject = fields().apply {
+            getJSONObject(key).getJSONObject("arrayValue").getJSONArray("values")
+                .getJSONObject(0).getJSONObject("mapValue").getJSONObject("fields").edit()
+        }
+        for (bad in listOf(
+            broken("players") { remove("score") },
+            broken("players") { remove("tiebreak3") },
+            broken("players") { put("name", JSONObject().put("stringValue", "  ")) },
+            broken("pairings") { put("roundNumber", JSONObject().put("integerValue", "-1")) },
+            broken("pairings") { put("board", JSONObject().put("integerValue", "4294967297")) }
+        )) {
+            result.set(response(200, bad))
+            assertEquals(ReadResult.Invalid, result.get())
+            ui.onNodeWithText("Retry").performClick()
+            waitFor("Invalid published")
+            assertEquals(event(), model.viewer?.event)
+        }
         result.set(response(503))
         ui.onNodeWithContentDescription("Back to Following").performClick()
         ui.onNodeWithText("Winter Open").performClick()
@@ -175,6 +204,68 @@ class FollowingTest {
         ui.waitUntil(5000) { last.viewer?.busy == false }
         assertTrue(last.bookmarks.isEmpty())
         assertNull(last.viewer?.event)
+        root.delete()
+    }
+
+    @Test fun manifestResolvesOnlyHttpsTournamentPathsOnOurHost() {
+        fun matches(url: String): Boolean {
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                .addCategory(Intent.CATEGORY_BROWSABLE).setPackage(app.packageName)
+            return app.packageManager.queryIntentActivities(intent, PackageManager.MATCH_DEFAULT_ONLY)
+                .any { it.activityInfo.name == MainActivity::class.java.name }
+        }
+        val host = TournamentLinks.HOST
+        assertTrue(matches("https://$host/t/Code9876"))
+        assertFalse(matches("http://$host/t/Code9876"))
+        assertFalse(matches("https://foreign.example/t/Code9876"))
+        assertFalse(matches("https://$host/privacy"))
+        assertFalse(matches("https://$host/privacy.html"))
+    }
+
+    @Test fun failedSaveDoesNotUndoNewerQueuedSelectionOrUnfollow() {
+        val root = app.cacheDir.resolve(UUID.randomUUID().toString())
+        val code = "Fail2345"
+        val release = CountDownLatch(1)
+        val store = object : FollowingStore(root) {
+            override fun save(bookmark: Bookmark, event: PublishedEvent?) {
+                if (bookmark.selected == null) {
+                    release.await(5, TimeUnit.SECONDS)
+                    throw IOException("Test failure")
+                }
+                super.save(bookmark, event)
+            }
+        }
+        val snapshot = event()
+        val result = AtomicReference<ReadResult>(ReadResult.Loaded(snapshot))
+        val model = ui.runOnIdle {
+            FollowingModel(app, SavedStateHandle(), store) { result.get() }
+                .apply { open(code); refresh() }
+        }
+        ui.waitUntil(5000) { model.viewer?.busy == false }
+        ui.runOnIdle {
+            result.set(ReadResult.Unavailable)
+            model.follow()
+            model.choose(12L)
+            assertEquals(12L, model.bookmarks.single().selected)
+            release.countDown()
+            model.close()
+            model.open(code)
+            model.refresh()
+        }
+        ui.waitUntil(5000) { model.viewer?.busy == false }
+        assertEquals(12L, model.bookmarks.single().selected)
+        assertEquals(12L, store.list().single().selected)
+        assertFalse(model.storageError)
+        ui.runOnIdle {
+            model.choose(null)
+            model.unfollow(code)
+            model.close()
+            model.open(code)
+            model.refresh()
+        }
+        ui.waitUntil(5000) { model.viewer?.busy == false }
+        assertTrue(model.bookmarks.isEmpty())
+        assertTrue(store.list().isEmpty())
         root.delete()
     }
 
@@ -288,6 +379,10 @@ class FollowingTest {
         }
         ui.onNodeWithContentDescription("Back to Following").performClick()
         waitFor("Open tournament")
+        ui.onNodeWithText("Return to organizer").performClick()
+        ui.onNodeWithText("Draft Open").assertExists()
+        ui.onNodeWithContentDescription("Back").performClick()
+        ui.onNodeWithText("Following").performClick()
         ui.onNode(hasSetTextAction()).performTextInput("bad")
         ui.onNodeWithText("Open tournament").performClick()
         waitFor("Enter a valid")
