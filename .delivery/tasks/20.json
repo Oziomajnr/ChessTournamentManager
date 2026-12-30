@@ -29,5 +29,6 @@
       "Medium \u2014 FollowingTest.kt: The round-robin fixture only changes the tournament type on the Swiss fixture, and the repeat-meeting and forfeit tests construct PublishedEvent directly. These tests cannot detect incompatibility between PublicReader's strict validation and actual organizer-published documents. Add publisher-derived Swiss and round-robin fixtures covering existing snapshot formats, repeated meetings, both forfeits, byes and corrections through decoding and rendering."
     ]
   },
-  "repairs": 1
+  "repairs": 1,
+  "pr": 22
 }
