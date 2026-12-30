@@ -1,0 +1,10 @@
+{
+  "intake": {
+    "title": "Follow published tournaments in a read-only Android player view",
+    "body": "Give players and spectators account-free access in the same app while keeping organizer Players, Tournaments, and editing flows intact.\n\n- Add Following with link/code entry, local follow, reopen and unfollow separate from managed tournaments. Route existing https://<project-id>.web.app/t/<shareCode> links directly into this view via a narrowly scoped auto-verified Android App Link on cold, warm and subsequent opens. Reject foreign or malformed links and leave privacy and browser fallback alone. Track the Firebase Hosting association and real Play certificate separately where outside delivery scope.\n- Read existing and future published snapshots separately from organizer writes. Never import into editable data, retain raw payloads or credentials, or log identifiers. Refresh on open, resume and demand. Show publication time, clearly marked cached offline content, loading, empty, invalid/missing and retry states.\n- Match the web viewer. Include name, type, time control, progress, status and privacy. Preserve published order in Standings and Cross-table. Highlight leaders and selected player, show ratings, optional FIDE IDs, withdrawals, points and up to four configured tie-breaks. Show expandable Rounds with boards, colors, byes, pending, draws and both forfeits. Support horizontal scrolling and repeat opponents from both perspectives.\n- Offer optional local player selection by ID or Just watching. Show board, color, opponent or bye, rank and points above tabs and jump to pairing on tap. Provide Following navigation and Follow in header.\n- Test Swiss, round robin, ties, duplicate names, indexing, scale, byes, corrections, links and organizer separation alongside repository checks. No changes to #18 or #19 and no production deployment.\n"
+  },
+  "local": {
+    "actor": "Oziomajnr",
+    "client": "a5f8e7c3da704061943fe560ae2da71d"
+  }
+}
