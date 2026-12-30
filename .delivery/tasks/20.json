@@ -6,7 +6,8 @@
   "local": {
     "actor": "Oziomajnr",
     "client": "a5f8e7c3da704061943fe560ae2da71d",
-    "submitted": "9b3b7992ab967da4acfb98a9266b030952ec4e94"
+    "submitted": "9b3b7992ab967da4acfb98a9266b030952ec4e94",
+    "reviewing": "eed6f8ffcb972877cf4d0bf0f0c754ccafa3f1bf"
   },
   "plan": {
     "acceptance": [
@@ -29,6 +30,6 @@
       "Medium \u2014 FollowingTest.kt: The round-robin fixture only changes the tournament type on the Swiss fixture, and the repeat-meeting and forfeit tests construct PublishedEvent directly. These tests cannot detect incompatibility between PublicReader's strict validation and actual organizer-published documents. Add publisher-derived Swiss and round-robin fixtures covering existing snapshot formats, repeated meetings, both forfeits, byes and corrections through decoding and rendering."
     ]
   },
-  "repairs": 1,
+  "repairs": 2,
   "pr": 22
 }
