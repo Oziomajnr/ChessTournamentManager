@@ -27,7 +27,10 @@ internal object PublicReader {
         // Public documents also have a writeKey. Exclude it at the server.
         val mask = fields.joinToString("") { "&mask.fieldPaths=$it" }
         val url = FirebaseConfig.firestoreUrl("tournaments/$code") + mask
-        val connection = URL(url).openConnection() as HttpURLConnection
+        return read(URL(url).openConnection() as HttpURLConnection)
+    }
+
+    internal fun read(connection: HttpURLConnection): ReadResult {
         return try {
             connection.instanceFollowRedirects = false
             connection.useCaches = false
@@ -57,7 +60,9 @@ internal object PublicReader {
 
     private fun <T> JSONObject.rows(key: String, parse: (JSONObject) -> T): List<T> {
         // Firestore omits values for an empty array.
-        val rows = getJSONObject(key).getJSONObject("arrayValue").optJSONArray("values") ?: return emptyList()
+        val array = getJSONObject(key).getJSONObject("arrayValue")
+        if (!array.has("values")) return emptyList()
+        val rows = array.getJSONArray("values")
         return List(rows.length()) { parse(rows.getJSONObject(it).getJSONObject("mapValue").getJSONObject("fields")) }
     }
 

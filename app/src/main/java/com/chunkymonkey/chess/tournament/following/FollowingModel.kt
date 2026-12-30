@@ -12,6 +12,8 @@ import androidx.lifecycle.viewModelScope
 import java.io.DataInputStream
 import java.io.DataOutputStream
 import java.io.File
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -79,7 +81,13 @@ internal class FollowingModel(
         app, saved, FollowingStore(app.noBackupFilesDir.resolve("following")), PublicReader::fetch
     )
 
-    private val disk = Mutex()
+    // Writes outlive a finishing activity. The next model queues its initial read
+    // behind any pending write, including a follow immediately followed by exit.
+    private companion object {
+        val writes = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+        val disk = Mutex()
+    }
+
     private var refreshJob: Job? = null
     var bookmarks by mutableStateOf(emptyList<Bookmark>())
         private set
@@ -110,12 +118,16 @@ internal class FollowingModel(
     var request by mutableIntStateOf(0)
         private set
 
-    fun open(code: String?) {
+    fun openInput(text: String) {
+        val code = TournamentLinks.fromInput(text)
+        if (code == null) invalid = true else open(code)
+    }
+
+    fun open(code: String) {
+        require(TournamentLinks.fromInput(code) == code)
         close()
         selectTab(2)
         request++
-        invalid = code == null
-        if (code == null) return
         saved["event"] = code
         selected = saved["player-$code"]
         viewer = Viewer(code)
@@ -194,7 +206,7 @@ internal class FollowingModel(
     }
 
     private fun persist(change: () -> Unit) {
-        viewModelScope.launch {
+        writes.launch {
             disk.withLock {
                 storageError = withContext(Dispatchers.IO) { runCatching(change).isFailure }
                 if (storageError) bookmarks = withContext(Dispatchers.IO) { store.list() }

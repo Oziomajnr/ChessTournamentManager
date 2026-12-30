@@ -1,6 +1,6 @@
 package com.chunkymonkey.chess.tournament.following
 
-import java.util.Locale
+import java.math.BigDecimal
 
 internal object TournamentLinks {
     const val HOST = "chess-tournament-manager-cea30.web.app"
@@ -80,8 +80,7 @@ internal data class PublishedEvent(
         else cells[players[row].id to players[column].id].orEmpty()
 }
 
-internal fun Double.display(): String =
-    if (this % 1 == 0.0) toLong().toString() else String.format(Locale.ROOT, "%.1f", this)
+internal fun Double.display(): String = BigDecimal.valueOf(this).stripTrailingZeros().toPlainString()
 
 internal fun tieBreakHeaders(config: String): List<String> {
     val names = mapOf(

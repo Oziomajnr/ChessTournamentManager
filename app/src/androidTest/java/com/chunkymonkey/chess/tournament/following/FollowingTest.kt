@@ -9,7 +9,12 @@ import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.launch
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.SavedStateHandle
+import java.net.HttpURLConnection
+import java.net.URL
+import kotlinx.coroutines.cancel
 import androidx.lifecycle.ViewModelProvider
 import com.chunkymonkey.chess.tournament.ChessTournamentApp
 import com.chunkymonkey.chess.tournament.MainActivity
@@ -26,7 +31,9 @@ class FollowingTest {
     @get:Rule val ui = createAndroidComposeRule<MainActivity>()
     private val app by lazy { ui.activity.application as ChessTournamentApp }
 
-    private fun event(type: String = "SWISS") = PublicReader.decode(JSONObject("""
+    private fun event(type: String = "SWISS") = PublicReader.decode(fields(type))
+
+    private fun fields(type: String = "SWISS") = JSONObject("""
         {
           "writeKey":{"stringValue":"never-cache-this"},
           "name":{"stringValue":"Winter Open"},
@@ -53,10 +60,122 @@ class FollowingTest {
               "whitePlayerId":{"integerValue":"31"},"blackPlayerId":{"integerValue":"12"},"result":{"stringValue":"DRAW"}}}}
           ]}}
         }
-    """))
+    """)
 
     private fun waitFor(text: String) {
         ui.waitUntil(8000) { ui.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty() }
+    }
+
+    private fun response(status: Int, fields: JSONObject = fields()): ReadResult {
+        val connection = object : HttpURLConnection(URL("https://example.invalid")) {
+            var closed = false
+            override fun connect() = Unit
+            override fun usingProxy() = false
+            override fun disconnect() { closed = true }
+            override fun getResponseCode() = status
+            override fun getInputStream() = JSONObject().put("fields", fields).toString().byteInputStream()
+        }
+        val result = PublicReader.read(connection)
+        assertTrue(connection.closed)
+        assertFalse(connection.instanceFollowRedirects)
+        assertFalse(connection.useCaches)
+        assertEquals("GET", connection.requestMethod)
+        return result
+    }
+
+    @Test fun malformedRefreshPreservesLastGoodCopyAndMissingClearsItUntilRecovery() {
+        val root = app.cacheDir.resolve(UUID.randomUUID().toString())
+        val store = FollowingStore(root)
+        val malformed = fields().apply {
+            for (key in listOf("players", "pairings")) {
+                getJSONObject(key).getJSONObject("arrayValue").put("values", "wrong type")
+            }
+        }
+        val empty = fields().apply {
+            for (key in listOf("players", "pairings")) {
+                getJSONObject(key).getJSONObject("arrayValue").remove("values")
+            }
+        }
+        val result = AtomicReference(response(200))
+        val model = FollowingModel(app, SavedStateHandle(), store) { result.get() }
+        ui.runOnUiThread {
+            ui.activity.setContent {
+                ChessTournamentTheme {
+                    val current = model.viewer
+                    if (current == null) FollowingScreen(model) else PlayerScreen(model, current)
+                }
+            }
+        }
+        ui.onNode(hasSetTextAction()).performTextInput("Test2345")
+        ui.onNodeWithText("Open tournament").performClick()
+        waitFor("Winter Open")
+        ui.onNodeWithText("Follow").performClick()
+        ui.onNodeWithText("Choose my name").performClick()
+        ui.onNodeWithText("#3  Jo").performClick()
+        waitFor("Round 1 · Bye")
+        ui.onNodeWithText("Change player").performClick()
+        ui.onNodeWithText("Just watching").performClick()
+        ui.runOnIdle { assertNull(model.selected) }
+
+        result.set(response(200, malformed))
+        ui.activityRule.scenario.moveToState(Lifecycle.State.STARTED)
+        ui.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+        waitFor("Invalid published")
+        waitFor("Saved copy")
+        result.set(response(503))
+        ui.onNodeWithContentDescription("Back to Following").performClick()
+        ui.onNodeWithText("Winter Open").performClick()
+        waitFor("Couldn’t refresh")
+        waitFor("Winter Open")
+        assertEquals(event(), store.read("Test2345"))
+
+        result.set(response(404))
+        ui.onNodeWithText("Retry").performClick()
+        waitFor("Tournament not found")
+        ui.onNodeWithText("Winter Open").assertDoesNotExist()
+        result.set(response(503))
+        ui.onNodeWithContentDescription("Back to Following").performClick()
+        ui.onNodeWithText("Winter Open").performClick()
+        waitFor("Couldn’t refresh")
+        ui.onNodeWithText("Winter Open").assertDoesNotExist()
+        assertNull(store.read("Test2345"))
+        result.set(response(200, empty))
+        ui.onNodeWithText("Retry").performClick()
+        waitFor("No players yet")
+        ui.onNodeWithText("Rounds").performClick()
+        waitFor("No rounds yet")
+        ui.onNodeWithText("Unfollow").performClick()
+        ui.waitUntil(5000) { root.listFiles().orEmpty().isEmpty() }
+        root.delete()
+    }
+
+    @Test fun pendingChangesSurviveViewModelTeardownAndImmediateReopen() {
+        val root = app.cacheDir.resolve(UUID.randomUUID().toString())
+        val code = "Exit3456"
+        val snapshot = event()
+        fun launch(result: ReadResult) = FollowingModel(app, SavedStateHandle(), FollowingStore(root)) { result }
+            .apply { open(code); refresh() }
+        val first = ui.runOnIdle { launch(ReadResult.Loaded(snapshot)) }
+        ui.waitUntil(5000) { first.viewer?.busy == false }
+        val second = ui.runOnIdle {
+            first.follow()
+            first.choose(12)
+            first.viewModelScope.cancel()
+            launch(ReadResult.Unavailable)
+        }
+        ui.waitUntil(5000) { second.viewer?.busy == false }
+        assertEquals(snapshot, second.viewer?.event)
+        assertEquals(12L, second.selected)
+        val last = ui.runOnIdle {
+            second.choose(31)
+            second.unfollow(code)
+            second.viewModelScope.cancel()
+            launch(ReadResult.Unavailable)
+        }
+        ui.waitUntil(5000) { last.viewer?.busy == false }
+        assertTrue(last.bookmarks.isEmpty())
+        assertNull(last.viewer?.event)
+        root.delete()
     }
 
     @Test fun largeTableCanScrollToTheLastIndexedOpponent() {
@@ -153,7 +272,14 @@ class FollowingTest {
             }
         }
         ui.onNodeWithText("Tournaments").performClick()
-        ui.onNodeWithContentDescription("Create Tournament").assertExists()
+        ui.onNodeWithContentDescription("Create Tournament").performClick()
+        waitFor("Tournament Name")
+        ui.onNodeWithText("Tournament Name").performTextInput("Draft Open")
+        send("privacy.html")
+        send("t/bad")
+        ui.waitForIdle()
+        ui.onNodeWithText("Draft Open").assertExists()
+        assertEquals(1, model.tab)
         for (code in listOf("ABcd3456", "GHjk7892", "ABcd3456")) {
             send("t/$code")
             ui.waitUntil(5000) { model.viewer?.code == code }
@@ -162,7 +288,8 @@ class FollowingTest {
         }
         ui.onNodeWithContentDescription("Back to Following").performClick()
         waitFor("Open tournament")
-        send("privacy.html")
+        ui.onNode(hasSetTextAction()).performTextInput("bad")
+        ui.onNodeWithText("Open tournament").performClick()
         waitFor("Enter a valid")
         assertNull(model.viewer)
         ui.onNodeWithText("Players").performClick()

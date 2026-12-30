@@ -48,7 +48,7 @@ internal fun FollowingScreen(model: FollowingModel) {
                     else "Use the link or code from the organizer.") }
             )
             Button(
-                onClick = { model.open(TournamentLinks.fromInput(input)) },
+                onClick = { model.openInput(input) },
                 modifier = Modifier.fillMaxWidth(), enabled = input.isNotBlank()
             ) { Text("Open tournament") }
         }

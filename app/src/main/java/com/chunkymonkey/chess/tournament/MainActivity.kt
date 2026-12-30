@@ -26,7 +26,9 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(Intent(intent.action))
-        if (intent.action == Intent.ACTION_VIEW) following.open(TournamentLinks.fromLink(intent.dataString.orEmpty()))
+        if (intent.action == Intent.ACTION_VIEW) {
+            TournamentLinks.fromLink(intent.dataString.orEmpty())?.let(following::open)
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -35,7 +37,12 @@ class MainActivity : ComponentActivity() {
         intent = launch.cloneFilter().apply { data = null }
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null && launch.action == Intent.ACTION_VIEW) {
-            following.open(TournamentLinks.fromLink(launch.dataString.orEmpty()))
+            val code = TournamentLinks.fromLink(launch.dataString.orEmpty())
+            if (code == null) {
+                finish()
+                return
+            }
+            following.open(code)
         }
         enableEdgeToEdge()
 
@@ -48,7 +55,7 @@ class MainActivity : ComponentActivity() {
             ChessTournamentTheme(dynamicColor = false) {
                 val navController = rememberNavController()
                 LaunchedEffect(following.request) {
-                    if (following.viewer != null || following.invalid) navController.popBackStack(Routes.HOME, false)
+                    if (following.viewer != null) navController.popBackStack(Routes.HOME, false)
                 }
                 val analytics = app.analytics
                 DisposableEffect(navController) {

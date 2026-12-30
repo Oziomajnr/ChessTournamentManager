@@ -54,6 +54,9 @@ class PublishedEventTest {
         assertEquals(listOf("W", "BC1", "KY", "SB"),
             tieBreakHeaders("WINS, BUCHHOLZ_CUT1,KOYA,SONNEBORN_BERGER,BLACK_WINS"))
         assertEquals("2.5", a.points.display())
+        assertEquals("3.25", 3.25.display())
+        assertEquals("4.75", 4.75.display())
+        assertEquals("10", 10.0.display())
     }
 
     @Test fun onlyExactPublicLinksAndManualCodesAreAccepted() {
