@@ -1,11 +1,13 @@
 package com.chunkymonkey.chess.tournament.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import com.chunkymonkey.chess.tournament.following.FollowingModel
 import com.chunkymonkey.chess.tournament.review.PlayReviewPrompt
 import com.chunkymonkey.chess.tournament.ui.screens.BackupScreen
 import com.chunkymonkey.chess.tournament.ui.screens.CreateTournamentScreen
@@ -36,7 +38,8 @@ internal fun ChessTournamentNavGraph(
     playerViewModel: PlayerViewModel,
     tournamentViewModel: TournamentViewModel,
     backupViewModel: BackupViewModel,
-    reviewPrompt: PlayReviewPrompt
+    reviewPrompt: PlayReviewPrompt,
+    following: FollowingModel = viewModel()
 ) {
     NavHost(
         navController = navController,
@@ -44,6 +47,7 @@ internal fun ChessTournamentNavGraph(
     ) {
         composable(Routes.HOME) {
             HomeScreen(
+                following = following,
                 playerViewModel = playerViewModel,
                 tournamentViewModel = tournamentViewModel,
                 onCreateTournament = { navController.navigate(Routes.CREATE_TOURNAMENT) },

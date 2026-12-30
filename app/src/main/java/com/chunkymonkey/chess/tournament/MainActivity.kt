@@ -1,5 +1,6 @@
 package com.chunkymonkey.chess.tournament
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -9,6 +10,9 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import com.chunkymonkey.chess.tournament.analytics.AppAnalytics
+import com.chunkymonkey.chess.tournament.following.FollowingModel
+import com.chunkymonkey.chess.tournament.following.LinkedTournament
+import com.chunkymonkey.chess.tournament.following.TournamentLinks
 import com.chunkymonkey.chess.tournament.ui.navigation.ChessTournamentNavGraph
 import com.chunkymonkey.chess.tournament.ui.theme.ChessTournamentTheme
 import com.chunkymonkey.chess.tournament.viewmodel.BackupViewModel
@@ -17,8 +21,28 @@ import com.chunkymonkey.chess.tournament.viewmodel.TournamentViewModel
 
 class MainActivity : ComponentActivity() {
 
+    private val following by lazy { ViewModelProvider(this)[FollowingModel::class.java] }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(Intent(intent.action))
+        if (intent.action == Intent.ACTION_VIEW) {
+            TournamentLinks.fromLink(intent.dataString.orEmpty())?.let(following::openLink)
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Never pass external deep-link extras to the organizer NavController.
+        val launch = intent
+        intent = launch.cloneFilter().apply { data = null }
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null && launch.action == Intent.ACTION_VIEW) {
+            val code = TournamentLinks.fromLink(launch.dataString.orEmpty())
+            if (code == null) {
+                finish()
+                return
+            }
+            following.open(code)
+        }
         enableEdgeToEdge()
 
         val app = application as ChessTournamentApp
@@ -46,8 +70,10 @@ class MainActivity : ComponentActivity() {
                     playerViewModel = playerViewModel,
                     tournamentViewModel = tournamentViewModel,
                     backupViewModel = backupViewModel,
-                    reviewPrompt = app.reviewPrompt
+                    reviewPrompt = app.reviewPrompt,
+                    following = following
                 )
+                if (following.overOrganizer) LinkedTournament(following)
             }
         }
     }

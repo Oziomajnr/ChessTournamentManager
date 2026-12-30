@@ -50,7 +50,7 @@ class WebPublisher {
         }
     }
 
-    private fun buildFirestoreDocument(
+    internal fun buildFirestoreDocument(
         tournament: Tournament,
         standings: List<PlayerStanding>,
         allPairings: List<Pairing>
