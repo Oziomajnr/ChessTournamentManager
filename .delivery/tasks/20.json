@@ -6,7 +6,8 @@
   "local": {
     "actor": "Oziomajnr",
     "client": "a5f8e7c3da704061943fe560ae2da71d",
-    "submitted": "6c3265293ad32a3dbcb134e0053c62f4acba914e"
+    "submitted": "6c3265293ad32a3dbcb134e0053c62f4acba914e",
+    "reviewing": "9b3b7992ab967da4acfb98a9266b030952ec4e94"
   },
   "plan": {
     "acceptance": [
@@ -28,5 +29,6 @@
       "Medium \u2014 FollowingModel.kt: persist() reloads bookmarks from disk after a failed write, potentially overwriting newer optimistic changes whose writes are still queued. A subsequent successful write clears storageError without restoring those bookmarks in memory. Serialize state reconciliation with writes or track pending mutations, and test a failed save followed immediately by a successful follow or unfollow.",
       "Medium \u2014 FollowingTest.kt: Both link-routing tests explicitly target MainActivity, bypassing Android intent-filter resolution. Add manifest-resolution tests for the configured HTTPS tournament path and negative cases covering foreign hosts, HTTP and privacy paths. This can be checked before merge independently of Play signing and Hosting verification."
     ]
-  }
+  },
+  "repairs": 1
 }
