@@ -5,8 +5,7 @@
   },
   "local": {
     "actor": "Oziomajnr",
-    "client": "a5f8e7c3da704061943fe560ae2da71d",
-    "reviewing": "6c3265293ad32a3dbcb134e0053c62f4acba914e"
+    "client": "a5f8e7c3da704061943fe560ae2da71d"
   },
   "plan": {
     "acceptance": [
@@ -18,5 +17,15 @@
     ],
     "release_notes": "Follow tournaments from a shared link or code. Check published standings, rounds and cross-tables, and choose your name to find your board without an account.",
     "post_upload_checks": []
+  },
+  "review": {
+    "sha": "6c3265293ad32a3dbcb134e0053c62f4acba914e",
+    "passed": false,
+    "findings": [
+      "High \u2014 MainActivity.kt: Opening a valid warm link calls popBackStack(Routes.HOME, false), discarding the active organizer editing destination and potentially losing an unsaved tournament draft. Preserve the organizer navigation state while displaying the viewer and add a regression test that resumes an existing draft after following a valid link.",
+      "High \u2014 PublicReader.kt: decode() accepts incomplete player records and silently converts missing scores and tie-break values to zero. It also accepts blank player names and unchecked round and board numbers. A malformed refresh can therefore overwrite a valid cached snapshot with misleading results. Validate required display fields and numeric ranges before returning Loaded, and test that malformed records preserve the last good copy.",
+      "Medium \u2014 FollowingModel.kt: persist() reloads bookmarks from disk after a failed write, potentially overwriting newer optimistic changes whose writes are still queued. A subsequent successful write clears storageError without restoring those bookmarks in memory. Serialize state reconciliation with writes or track pending mutations, and test a failed save followed immediately by a successful follow or unfollow.",
+      "Medium \u2014 FollowingTest.kt: Both link-routing tests explicitly target MainActivity, bypassing Android intent-filter resolution. Add manifest-resolution tests for the configured HTTPS tournament path and negative cases covering foreign hosts, HTTP and privacy paths. This can be checked before merge independently of Play signing and Hosting verification."
+    ]
   }
 }
