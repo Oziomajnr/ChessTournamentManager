@@ -182,9 +182,19 @@
       "title": "Follow published tournaments in a read-only Android player view",
       "url": "https://github.com/Oziomajnr/ChessTournamentManager/issues/20",
       "state": "open",
-      "stage": "Planning locally",
-      "detail": "Oziomajnr records acceptance criteria and checks.",
-      "step": "plan",
+      "stage": "Implementing locally",
+      "detail": "Oziomajnr implements the saved plan in the task worktree.",
+      "step": "code",
+      "links": []
+    },
+    {
+      "number": 21,
+      "title": "Associate Firebase Hosting with the Play-signed Android tournament viewer",
+      "url": "https://github.com/Oziomajnr/ChessTournamentManager/issues/21",
+      "state": "open",
+      "stage": "Backlog",
+      "detail": "A maintainer can label this issue agent-ready.",
+      "step": "backlog",
       "links": []
     }
   ]
