@@ -6,5 +6,16 @@
   "local": {
     "actor": "Oziomajnr",
     "client": "a5f8e7c3da704061943fe560ae2da71d"
+  },
+  "plan": {
+    "acceptance": [
+      "Following saves, reopens and removes published events separately from organizer data. Cold and warm HTTPS links for the configured public host open only read-only views. Support valid manual codes, optional player choice by ID, Just watching and pairing navigation.",
+      "Match published order, metadata, standings, results, expandable rounds and scrollable cross-table including repeat meetings. Refresh on open/resume and manually with publish time, clear cached, empty, invalid, missing, loading and retry states. Persist only sanitized public data. Track Hosting and Play certificate verification separately."
+    ],
+    "checks": [
+      "Run JVM and Android tests including Swiss, round robin, duplicate names, ties, large tables, repeated games, byes, corrections, link routing and organizer separation. Run lint and debug build, and follow delivery CI."
+    ],
+    "release_notes": "Follow tournaments from a shared link or code. Check published standings, rounds and cross-tables, and choose your name to find your board without an account.",
+    "post_upload_checks": []
   }
 }
